@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Phone, Mail, MapPin, CheckCircle2 } from "lucide-react";
+import { Phone, Mail, MapPin, CheckCircle2, MessageCircle } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
 import { toast } from "sonner";
@@ -14,6 +14,11 @@ const schema = z.object({
   phone: z.string().trim().max(30).optional(),
   message: z.string().trim().min(1, "Message required").max(1000),
 });
+
+const ADDRESS = "668 B-Block, G.T. Road, New Amritsar Colony, Amritsar";
+const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS)}&output=embed`;
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
+const WHATSAPP = "https://wa.me/919876543210";
 
 export const QuoteForm = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -28,7 +33,6 @@ export const QuoteForm = () => {
       return;
     }
     setLoading(true);
-    // TODO: wire to Lovable Cloud once enabled
     setTimeout(() => {
       setLoading(false);
       setSubmitted(true);
@@ -37,78 +41,100 @@ export const QuoteForm = () => {
   };
 
   return (
-    <section id="contact" className="py-24 bg-secondary text-secondary-foreground relative overflow-hidden">
-      <div className="absolute -top-32 -right-32 h-96 w-96 rounded-full bg-primary/20 blur-3xl" />
-      <div className="container relative grid lg:grid-cols-2 gap-16 items-start">
-        <div>
-          <div className="text-sm font-semibold text-primary uppercase tracking-wider">Get a quote</div>
-          <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance">
-            Tell us about your site.
+    <section id="contact" className="py-28 bg-background">
+      <div className="container">
+        <div className="max-w-2xl">
+          <div className="text-sm font-semibold text-primary uppercase tracking-wider">Get in touch</div>
+          <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight">
+            Visit our G.T. Road workshop.
           </h2>
-          <p className="mt-4 text-lg text-secondary-foreground/70 max-w-md">
-            Free on-site assessment within 48 hours. No obligation, no pressure — just expert advice.
+          <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
+            Walk in for a refill, or send us a message — our team responds within one business day.
           </p>
-
-          <div className="mt-10 space-y-5">
-            {[
-              { icon: Phone, label: "24/7 Emergency", value: "+1 (800) 555-FIRE" },
-              { icon: Mail, label: "Email", value: "service@sentinelfire.co" },
-              { icon: MapPin, label: "Service area", value: "Greater Metro Region" },
-            ].map((c) => (
-              <div key={c.label} className="flex items-center gap-4">
-                <div className="h-10 w-10 rounded-lg bg-white/10 grid place-items-center">
-                  <c.icon className="h-5 w-5 text-primary" />
-                </div>
-                <div>
-                  <div className="text-xs text-secondary-foreground/50 uppercase tracking-wider">{c.label}</div>
-                  <div className="font-medium">{c.value}</div>
-                </div>
-              </div>
-            ))}
-          </div>
         </div>
 
-        <div className="bg-background text-foreground rounded-2xl p-8 shadow-elegant">
-          {submitted ? (
-            <div className="text-center py-12">
-              <div className="h-16 w-16 rounded-full bg-success/10 grid place-items-center mx-auto">
-                <CheckCircle2 className="h-8 w-8 text-success" />
-              </div>
-              <h3 className="mt-6 text-2xl font-bold">Request received</h3>
-              <p className="mt-2 text-muted-foreground">A specialist will contact you within 24 hours.</p>
+        <div className="mt-14 grid lg:grid-cols-5 gap-8 items-start">
+          {/* Contact details + map */}
+          <div className="lg:col-span-2 space-y-6">
+            <div className="rounded-2xl overflow-hidden border border-border shadow-card aspect-[4/3]">
+              <iframe
+                title="Redkit Fire Safety Devices — Amritsar"
+                src={MAP_EMBED}
+                className="w-full h-full"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
-          ) : (
-            <form onSubmit={onSubmit} className="space-y-5">
-              <h3 className="text-2xl font-bold">Request a quote</h3>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="name">Name</Label>
-                  <Input id="name" name="name" required />
+
+            <div className="space-y-4">
+              {[
+                { icon: MapPin, label: "Workshop", value: ADDRESS, href: MAP_LINK },
+                { icon: Phone, label: "Call us", value: "+91 98765 43210", href: "tel:+919876543210" },
+                { icon: MessageCircle, label: "WhatsApp", value: "Chat with our team", href: WHATSAPP },
+                { icon: Mail, label: "Email", value: "service@redkitfire.in", href: "mailto:service@redkitfire.in" },
+              ].map((c) => (
+                <a
+                  key={c.label}
+                  href={c.href}
+                  target={c.href.startsWith("http") ? "_blank" : undefined}
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-4 p-4 rounded-xl border border-border bg-card hover:border-primary/30 hover:shadow-card transition-all"
+                >
+                  <div className="h-10 w-10 rounded-lg bg-accent grid place-items-center shrink-0">
+                    <c.icon className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <div className="text-xs text-muted-foreground uppercase tracking-wider">{c.label}</div>
+                    <div className="font-medium text-foreground mt-0.5">{c.value}</div>
+                  </div>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          {/* Form */}
+          <div className="lg:col-span-3 bg-card rounded-2xl p-8 md:p-10 shadow-elegant border border-border">
+            {submitted ? (
+              <div className="text-center py-12">
+                <div className="h-16 w-16 rounded-full bg-success/10 grid place-items-center mx-auto">
+                  <CheckCircle2 className="h-8 w-8 text-success" />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="company">Company</Label>
-                  <Input id="company" name="company" />
-                </div>
+                <h3 className="mt-6 text-2xl font-bold tracking-tight">Request received</h3>
+                <p className="mt-2 text-muted-foreground">A specialist will contact you within 24 hours.</p>
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email</Label>
-                  <Input id="email" name="email" type="email" required />
+            ) : (
+              <form onSubmit={onSubmit} className="space-y-5">
+                <h3 className="text-2xl font-bold tracking-tight">Request a quote</h3>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="name">Name</Label>
+                    <Input id="name" name="name" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="company">Company</Label>
+                    <Input id="company" name="company" />
+                  </div>
+                </div>
+                <div className="grid sm:grid-cols-2 gap-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="email">Email</Label>
+                    <Input id="email" name="email" type="email" required />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="phone">Phone</Label>
+                    <Input id="phone" name="phone" type="tel" />
+                  </div>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="phone">Phone</Label>
-                  <Input id="phone" name="phone" type="tel" />
+                  <Label htmlFor="message">How can we help?</Label>
+                  <Textarea id="message" name="message" rows={4} required placeholder="e.g. Refill 10 ABC extinguishers at our factory" />
                 </div>
-              </div>
-              <div className="space-y-2">
-                <Label htmlFor="message">Tell us about your needs</Label>
-                <Textarea id="message" name="message" rows={4} required />
-              </div>
-              <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
-                {loading ? "Sending..." : "Request Quote"}
-              </Button>
-            </form>
-          )}
+                <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
+                  {loading ? "Sending..." : "Request Quote"}
+                </Button>
+              </form>
+            )}
+          </div>
         </div>
       </div>
     </section>

@@ -8,14 +8,14 @@ import { useEffect } from "react";
 
 const Index = () => {
   useEffect(() => {
-    document.title = "SentinelFire — Professional Fire Safety & Equipment";
+    document.title = "Redkit Fire Safety Devices — Amritsar | Extinguisher Refilling & Safety Equipment";
     const meta = document.querySelector('meta[name="description"]') || (() => {
       const m = document.createElement("meta");
       m.setAttribute("name", "description");
       document.head.appendChild(m);
       return m;
     })();
-    meta.setAttribute("content", "NFPA-certified fire extinguisher installation, maintenance, refills and compliance audits for businesses. 24/7 emergency response.");
+    meta.setAttribute("content", "Redkit Fire Safety Devices, Amritsar — leading provider of fire extinguisher refilling, Apollo & Omex smoke detectors, emergency kits and fire-fighting contracting since 2004.");
   }, []);
 
   return (

@@ -1,52 +1,62 @@
-import { Wrench, Flame, RefreshCw, ClipboardCheck } from "lucide-react";
+import { RefreshCw, Siren, Briefcase, Wrench, Flame, ShieldCheck } from "lucide-react";
 
 const services = [
   {
-    icon: Flame,
-    title: "Installation",
-    desc: "Code-compliant installation of extinguishers, hoses, sprinklers and alarm systems by NFPA-certified technicians.",
+    icon: RefreshCw,
+    title: "Extinguisher Refilling",
+    desc: "On-site refilling and pressure testing for ABC, CO₂, foam and dry-chemical extinguishers — all classes, all brands.",
+  },
+  {
+    icon: Siren,
+    title: "Smoke Detector Distribution",
+    desc: "Authorised distributor for Apollo and Omex smoke detection systems. Supply, install and certify.",
+  },
+  {
+    icon: Briefcase,
+    title: "Emergency Tool Kits",
+    desc: "Curated emergency kits for offices, factories and residential complexes — assembled to NBC India standards.",
   },
   {
     icon: Wrench,
-    title: "Maintenance",
-    desc: "Scheduled inspections that keep your equipment audit-ready and your insurance premiums low.",
+    title: "Fire Fighting Contracting",
+    desc: "End-to-end design, supply and installation of hydrant systems, sprinklers and hose reels for new buildings.",
   },
   {
-    icon: RefreshCw,
-    title: "Refills & Recharge",
-    desc: "On-site refilling for all extinguisher classes — ABC, CO₂, foam and dry chemical.",
+    icon: Flame,
+    title: "Equipment Supply",
+    desc: "ISI-marked extinguishers, hoses, nozzles, hydrants and accessories from India's most trusted manufacturers.",
   },
   {
-    icon: ClipboardCheck,
-    title: "Compliance Audits",
-    desc: "Documented audits with digital certificates accessible 24/7 from your client portal.",
+    icon: ShieldCheck,
+    title: "AMC & Compliance",
+    desc: "Annual maintenance contracts with documented inspections, ready for fire department audits.",
   },
 ];
 
 export const Services = () => (
-  <section id="services" className="py-24 bg-gradient-subtle">
+  <section id="services" className="py-28 bg-background">
     <div className="container">
       <div className="max-w-2xl">
         <div className="text-sm font-semibold text-primary uppercase tracking-wider">What we do</div>
-        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance">
-          A full lifecycle of fire protection.
+        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight">
+          Complete fire safety, under one roof.
         </h2>
-        <p className="mt-4 text-lg text-muted-foreground">
-          From the first installation to the next inspection, we handle every detail so your team can focus on the work.
+        <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
+          From a single extinguisher refill to a full hydrant system for a factory floor —
+          Redkit handles every aspect of fire protection across Amritsar and Punjab.
         </p>
       </div>
 
-      <div className="mt-16 grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        {services.map((s, i) => (
+      <div className="mt-16 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        {services.map((s) => (
           <div
             key={s.title}
-            className="group relative bg-card rounded-2xl p-7 border border-border shadow-card hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
-            style={{ animationDelay: `${i * 80}ms` }}
+            className="group relative bg-card rounded-2xl p-8 border border-border hover:border-primary/30 hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
           >
-            <div className="h-12 w-12 rounded-xl bg-accent grid place-items-center mb-5 group-hover:bg-gradient-red transition-all">
+            <div className="h-12 w-12 rounded-xl bg-accent grid place-items-center mb-6 group-hover:bg-primary transition-colors duration-300">
               <s.icon className="h-6 w-6 text-primary group-hover:text-primary-foreground transition-colors" />
             </div>
-            <h3 className="text-lg font-semibold">{s.title}</h3>
+            <h3 className="text-lg font-semibold tracking-tight">{s.title}</h3>
             <p className="mt-2 text-sm text-muted-foreground leading-relaxed">{s.desc}</p>
           </div>
         ))}
