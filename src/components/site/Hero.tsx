@@ -18,7 +18,7 @@ export const Hero = () => {
             Established 2004 · Amritsar, Punjab
           </div>
 
-          <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-foreground text-balance leading-[1.02] tracking-tight">
+          <h1 className="text-5xl md:text-6xl lg:text-7xl font-black text-foreground text-balance leading-[0.95] tracking-[-0.035em]">
             Protecting Amritsar,
             <br />
             <span className="text-primary">one safeguard at a time.</span>
@@ -30,25 +30,33 @@ export const Hero = () => {
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row gap-3">
-            <Button asChild variant="hero" size="xl">
+            <Button asChild variant="hero" size="xl" className="rounded-full">
               <a href="#contact">
                 Request a Quote <ArrowRight />
               </a>
             </Button>
-            <Button asChild variant="outline" size="xl" className="border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
+            <Button asChild variant="outline" size="xl" className="rounded-full border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> WhatsApp Support
               </a>
             </Button>
           </div>
 
-          <div className="mt-10 inline-flex items-center gap-2 text-sm text-muted-foreground">
-            <div className="flex">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+          <div className="mt-10 flex flex-col gap-4">
+            <div className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+              <div className="flex">
+                {[...Array(5)].map((_, i) => (
+                  <Star key={i} className="h-4 w-4 fill-primary text-primary" />
+                ))}
+              </div>
+              <span><span className="font-semibold text-foreground">5.0 rating</span> on Justdial · trusted across Punjab</span>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 border-t border-border/60 max-w-lg">
+              <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-muted-foreground">Trusted by</span>
+              {["Hotels", "Schools", "Hospitals", "Factories", "Retail"].map((t) => (
+                <span key={t} className="text-xs font-semibold text-foreground/70 tracking-tight">{t}</span>
               ))}
             </div>
-            <span><span className="font-semibold text-foreground">5.0 rating</span> on Justdial · trusted across Punjab</span>
           </div>
 
           <div className="mt-10 grid grid-cols-3 gap-8 max-w-lg">
@@ -66,16 +74,16 @@ export const Hero = () => {
         </div>
 
         <div className="lg:col-span-5 relative hidden lg:block animate-fade-in">
-          <div className="absolute inset-0 bg-gradient-to-tr from-primary/15 to-transparent rounded-[2rem] blur-2xl" />
-          <div className="relative rounded-[2rem] overflow-hidden shadow-elegant border border-border bg-card">
+          <div className="absolute -inset-6 bg-gradient-to-tr from-primary/10 via-transparent to-primary/5 rounded-[2.5rem] blur-2xl" />
+          <div className="relative rounded-[2rem] overflow-hidden glass-panel shadow-float">
             <img
               src={productLineup}
               alt="Redkit ABC powder fire extinguishers — full product lineup"
               width={900}
               height={1100}
-              className="w-full h-[560px] object-contain bg-white p-8"
+              className="w-full h-[560px] object-contain p-8 product-blend"
             />
-            <div className="absolute bottom-5 left-5 right-5 bg-background/95 backdrop-blur-md rounded-xl p-4 border border-border flex items-center gap-3">
+            <div className="absolute bottom-5 left-5 right-5 glass-panel rounded-xl p-4 flex items-center gap-3">
               <ShieldCheck className="h-5 w-5 text-primary shrink-0" />
               <div className="text-xs text-foreground">
                 <span className="font-semibold">ISI-marked & ZED Bronze Certified</span> · Manufactured in India

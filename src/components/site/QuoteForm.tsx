@@ -45,7 +45,7 @@ export const QuoteForm = () => {
     <section id="contact" className="py-28 bg-background">
       <div className="container">
         <div className="max-w-2xl">
-          <div className="text-sm font-semibold text-primary uppercase tracking-wider">Get in touch</div>
+          <div className="eyebrow">Get in touch</div>
           <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
             Visit our G.T. Road workshop.
           </h2>
@@ -131,9 +131,10 @@ export const QuoteForm = () => {
                   <Label htmlFor="message">How can we help?</Label>
                   <Textarea id="message" name="message" rows={4} required placeholder="e.g. Refill 10 ABC extinguishers at our factory" />
                 </div>
-                <Button type="submit" variant="hero" size="lg" className="w-full" disabled={loading}>
+                <Button type="submit" variant="hero" size="lg" className="w-full rounded-full" disabled={loading}>
                   {loading ? "Sending..." : "Request Quote"}
                 </Button>
+                <p className="text-xs text-muted-foreground text-center pb-16 sm:pb-0">We respond within one business day.</p>
               </form>
             )}
           </div>
