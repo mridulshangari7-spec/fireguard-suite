@@ -27,9 +27,10 @@ export const Footer = () => (
       <div>
         <h4 className="font-semibold mb-3 text-sm uppercase tracking-wider">Visit Us</h4>
         <ul className="space-y-2 text-sm text-primary-foreground/85">
-          <li>668 B-Block, G.T. Road</li>
-          <li>New Amritsar Colony, Amritsar</li>
-          <li>+91 98765 43210</li>
+          <li>668, B-Block, New Amritsar Colony</li>
+          <li>G.T. Road, Amritsar (Punjab)</li>
+          <li>+91 98782 25225 · +91 98158 03736</li>
+          <li>mailredkit@gmail.com</li>
         </ul>
       </div>
     </div>

@@ -1,7 +1,7 @@
 import { MessageCircle } from "lucide-react";
 
 const WHATSAPP =
-  "https://wa.me/919876543210?text=Hi%20Redkit%2C%20I%27d%20like%20a%20quote%20for%20your%20fire%20safety%20products.";
+  "https://wa.me/919878225225?text=Hi%20Redkit%2C%20I%27d%20like%20a%20quote%20for%20your%20fire%20safety%20products.";
 
 export const FloatingWhatsApp = () => (
   <a

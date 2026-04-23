@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { ArrowRight, MessageCircle, ShieldCheck, Star } from "lucide-react";
 import productLineup from "@/assets/product-lineup.jpeg";
 
-const WHATSAPP = "https://wa.me/919876543210?text=Hi%20Redkit%2C%20I%27d%20like%20a%20quote%20for%20fire%20safety%20equipment.";
+const WHATSAPP = "https://wa.me/919878225225?text=Hi%20Redkit%2C%20I%27d%20like%20a%20quote%20for%20fire%20safety%20equipment.";
 
 export const Hero = () => {
   return (
