@@ -45,7 +45,7 @@ export const QuoteForm = () => {
       <div className="container">
         <div className="max-w-2xl">
           <div className="text-sm font-semibold text-primary uppercase tracking-wider">Get in touch</div>
-          <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight">
+          <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
             Visit our G.T. Road workshop.
           </h2>
           <p className="mt-5 text-lg text-muted-foreground leading-relaxed">

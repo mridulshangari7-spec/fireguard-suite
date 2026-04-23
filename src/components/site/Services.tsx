@@ -38,7 +38,7 @@ export const Services = () => (
     <div className="container">
       <div className="max-w-2xl">
         <div className="text-sm font-semibold text-primary uppercase tracking-wider">What we do</div>
-        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight">
+        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
           Complete fire safety, under one roof.
         </h2>
         <p className="mt-5 text-lg text-muted-foreground leading-relaxed">
@@ -51,9 +51,9 @@ export const Services = () => (
         {services.map((s) => (
           <div
             key={s.title}
-            className="group relative bg-card rounded-2xl p-8 border border-border hover:border-primary/30 hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
+            className="group relative bg-card rounded-2xl p-8 border-2 border-border hover:border-primary hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
           >
-            <div className="h-12 w-12 rounded-xl bg-accent grid place-items-center mb-6 group-hover:bg-primary transition-colors duration-300">
+            <div className="h-12 w-12 rounded-xl bg-accent border-2 border-primary/20 grid place-items-center mb-6 group-hover:bg-primary group-hover:border-primary transition-colors duration-300">
               <s.icon className="h-6 w-6 text-primary group-hover:text-primary-foreground transition-colors" />
             </div>
             <h3 className="text-lg font-semibold tracking-tight">{s.title}</h3>

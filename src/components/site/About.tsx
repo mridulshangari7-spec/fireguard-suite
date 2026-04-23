@@ -12,7 +12,7 @@ export const About = () => (
     <div className="container grid lg:grid-cols-2 gap-16 items-center">
       <div>
         <div className="text-sm font-semibold text-primary uppercase tracking-wider">About Redkit</div>
-        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight">
+        <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
           Amritsar's trusted name in fire safety since 2004.
         </h2>
         <p className="mt-5 text-lg text-muted-foreground leading-relaxed">

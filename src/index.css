@@ -17,10 +17,10 @@
     --popover: 0 0% 100%;
     --popover-foreground: 220 13% 12%;
 
-    /* Safety Red */
-    --primary: 0 84% 50%;
+    /* Fire Engine Red — matched to Redkit logo */
+    --primary: 0 87% 47%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 0 90% 60%;
+    --primary-glow: 0 92% 58%;
 
     /* Deep Charcoal */
     --secondary: 220 13% 14%;
