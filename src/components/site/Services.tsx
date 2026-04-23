@@ -37,7 +37,7 @@ export const Services = () => (
   <section id="services" className="py-28 bg-background">
     <div className="container">
       <div className="max-w-2xl">
-        <div className="text-sm font-semibold text-primary uppercase tracking-wider">What we do</div>
+        <div className="eyebrow">What we do</div>
         <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
           Complete fire safety, under one roof.
         </h2>
@@ -51,9 +51,9 @@ export const Services = () => (
         {services.map((s) => (
           <div
             key={s.title}
-            className="group relative bg-card rounded-2xl p-8 border-2 border-border hover:border-primary hover:shadow-elegant hover:-translate-y-1 transition-all duration-500"
+            className="group relative bg-card rounded-2xl p-8 border border-border/70 shadow-float hover:border-primary/40 hover:shadow-elegant hover:-translate-y-1.5 transition-all duration-500 ease-out"
           >
-            <div className="h-12 w-12 rounded-xl bg-accent border-2 border-primary/20 grid place-items-center mb-6 group-hover:bg-primary group-hover:border-primary transition-colors duration-300">
+            <div className="h-12 w-12 rounded-xl bg-accent border-2 border-primary/20 grid place-items-center mb-6 group-hover:bg-primary group-hover:border-primary group-hover:animate-icon-bounce transition-colors duration-300">
               <s.icon className="h-6 w-6 text-primary group-hover:text-primary-foreground transition-colors" />
             </div>
             <h3 className="text-lg font-semibold tracking-tight">{s.title}</h3>

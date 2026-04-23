@@ -36,10 +36,10 @@ const products = [
 ];
 
 export const Products = () => (
-  <section id="products" className="py-28 bg-muted/40">
+  <section id="products" className="py-28 bg-background">
     <div className="container">
       <div className="max-w-2xl">
-        <div className="text-sm font-semibold text-primary uppercase tracking-wider">Our Products</div>
+        <div className="eyebrow">Our Products</div>
         <h2 className="mt-3 text-4xl md:text-5xl font-bold text-balance tracking-tight text-primary">
           Engineered for reliability.
         </h2>
@@ -53,22 +53,21 @@ export const Products = () => (
         {products.map((p) => (
           <div
             key={p.title}
-            className="group relative bg-card rounded-2xl border border-border overflow-hidden hover:border-primary hover:shadow-elegant transition-all duration-500"
+            className="group relative bg-card rounded-2xl border border-border/70 overflow-hidden shadow-float hover:-translate-y-1 hover:shadow-elegant transition-all duration-500"
           >
-            <div className="aspect-[3/4] overflow-hidden bg-white relative">
+            <div className="aspect-[3/4] overflow-hidden bg-white relative flex items-center justify-center">
               <img
                 src={p.img}
                 alt={p.title}
                 loading="lazy"
-                className="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-700"
+                className="max-w-full max-h-full object-contain p-8 product-blend group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-primary/0 group-hover:bg-primary/5 transition-colors duration-500" />
             </div>
-            <div className="p-6 border-t border-border">
-              <div className="text-[10px] font-semibold text-primary uppercase tracking-wider">{p.tag}</div>
+            <div className="p-6 border-t border-border/70">
+              <div className="eyebrow text-[10px]">{p.tag}</div>
               <h3 className="mt-2 font-semibold tracking-tight">{p.title}</h3>
               <p className="mt-2 text-sm text-muted-foreground leading-relaxed line-clamp-3">{p.desc}</p>
-              <Button asChild variant="hero" size="sm" className="mt-5 w-full">
+              <Button asChild variant="hero" size="sm" className="mt-5 w-full rounded-full">
                 <a href={WHATSAPP(p.title)} target="_blank" rel="noopener noreferrer">
                   <MessageCircle /> Get a Quote
                 </a>
