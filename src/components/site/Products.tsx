@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MessageCircle } from "lucide-react";
 
 const WHATSAPP = (txt: string) =>
-  `https://wa.me/919876543210?text=${encodeURIComponent(`Hi Redkit, I'd like a quote for: ${txt}`)}`;
+  `https://wa.me/919878225225?text=${encodeURIComponent(`Hi Redkit, I'd like a quote for: ${txt}`)}`;
 
 const products = [
   {

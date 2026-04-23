@@ -15,10 +15,11 @@ const schema = z.object({
   message: z.string().trim().min(1, "Message required").max(1000),
 });
 
-const ADDRESS = "668 B-Block, G.T. Road, New Amritsar Colony, Amritsar";
-const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(ADDRESS)}&output=embed`;
-const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(ADDRESS)}`;
-const WHATSAPP = "https://wa.me/919876543210";
+const ADDRESS = "668, B-Block, New Amritsar Colony, G.T. Road, Amritsar (Punjab)";
+const MAP_QUERY = "Redkit Fire Safety Devices, 668 B-Block, New Amritsar Colony, G.T. Road, Amritsar, Punjab";
+const MAP_EMBED = `https://www.google.com/maps?q=${encodeURIComponent(MAP_QUERY)}&output=embed`;
+const MAP_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(MAP_QUERY)}`;
+const WHATSAPP = "https://wa.me/919878225225";
 
 export const QuoteForm = () => {
   const [submitted, setSubmitted] = useState(false);
@@ -69,9 +70,10 @@ export const QuoteForm = () => {
             <div className="space-y-4">
               {[
                 { icon: MapPin, label: "Workshop", value: ADDRESS, href: MAP_LINK },
-                { icon: Phone, label: "Call us", value: "+91 98765 43210", href: "tel:+919876543210" },
+                { icon: Phone, label: "Call us", value: "+91 98782 25225", href: "tel:+919878225225" },
+                { icon: Phone, label: "Alt. phone", value: "+91 98158 03736", href: "tel:+919815803736" },
                 { icon: MessageCircle, label: "WhatsApp", value: "Chat with our team", href: WHATSAPP },
-                { icon: Mail, label: "Email", value: "service@redkitfire.in", href: "mailto:service@redkitfire.in" },
+                { icon: Mail, label: "Email", value: "mailredkit@gmail.com", href: "mailto:mailredkit@gmail.com" },
               ].map((c) => (
                 <a
                   key={c.label}
