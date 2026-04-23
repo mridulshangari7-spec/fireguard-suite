@@ -30,12 +30,12 @@ export const Hero = () => {
           </p>
 
           <div className="mt-10 flex flex-col sm:flex-row gap-3">
-            <Button asChild variant="hero" size="xl">
+            <Button asChild variant="hero" size="xl" className="rounded-full">
               <a href="#contact">
                 Request a Quote <ArrowRight />
               </a>
             </Button>
-            <Button asChild variant="outline" size="xl" className="border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
+            <Button asChild variant="outline" size="xl" className="rounded-full border-primary/30 text-primary hover:bg-primary hover:text-primary-foreground">
               <a href={WHATSAPP} target="_blank" rel="noopener noreferrer">
                 <MessageCircle /> WhatsApp Support
               </a>
