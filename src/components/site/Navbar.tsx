@@ -1,55 +1,71 @@
 import { Link, useLocation } from "react-router-dom";
-import { Flame, Menu, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+import logo from "@/assets/redkit-logo.jpeg";
 
 const links = [
-  { to: "/#home", label: "Home" },
-  { to: "/#services", label: "Services" },
-  { to: "/#about", label: "About" },
+  { to: "/#home", label: "Home", hash: "#home" },
+  { to: "/#services", label: "Services", hash: "#services" },
+  { to: "/#products", label: "Products", hash: "#products" },
+  { to: "/#about", label: "About", hash: "#about" },
 ];
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeHash, setActiveHash] = useState("#home");
   const { pathname } = useLocation();
-  const onLanding = pathname === "/";
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+      const sections = ["home", "services", "products", "about", "contact"];
+      const cur = sections.find((id) => {
+        const el = document.getElementById(id);
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.top <= 120 && r.bottom >= 120;
+      });
+      if (cur) setActiveHash(`#${cur}`);
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const solid = !onLanding || scrolled;
-
   return (
     <header className={cn(
-      "fixed top-0 inset-x-0 z-50 transition-all duration-300",
-      solid ? "bg-background/85 backdrop-blur-xl border-b border-border" : "bg-transparent"
+      "fixed top-0 inset-x-0 z-50 transition-all duration-300 bg-background",
+      scrolled ? "border-b border-border shadow-sm" : "border-b border-transparent"
     )}>
-      <div className="container flex h-16 items-center justify-between">
-        <Link to="/" className="flex items-center gap-2.5 group">
-          <div className="h-9 w-9 rounded-lg bg-primary grid place-items-center shadow-red">
-            <Flame className="h-5 w-5 text-primary-foreground" />
-          </div>
-          <span className="font-bold text-lg tracking-tight text-foreground">
-            Red<span className="text-primary">kit</span>
-          </span>
+      <div className="container flex h-20 items-center justify-between">
+        <Link to="/" className="flex items-center gap-2 group" aria-label="Redkit Fire Safety Devices">
+          <img
+            src={logo}
+            alt="Redkit Fire Safety Devices"
+            className="h-12 md:h-14 w-auto object-contain"
+            loading="eager"
+          />
         </Link>
 
         <nav className="hidden md:flex items-center gap-9">
-          {links.map((l) => (
-            <a
-              key={l.to}
-              href={l.to}
-              className="text-sm font-medium text-foreground/70 hover:text-primary transition-colors"
-            >
-              {l.label}
-            </a>
-          ))}
+          {links.map((l) => {
+            const active = pathname === "/" && activeHash === l.hash;
+            return (
+              <a
+                key={l.to}
+                href={l.to}
+                className={cn(
+                  "text-sm font-medium transition-colors",
+                  active ? "text-primary" : "text-foreground/70 hover:text-primary"
+                )}
+              >
+                {l.label}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="hidden md:flex items-center gap-3">
