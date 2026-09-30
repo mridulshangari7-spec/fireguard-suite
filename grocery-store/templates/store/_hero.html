@@ -36,5 +36,6 @@
     </div>
   </div>
   {{ hero_slides|json_script:"hero-data" }}
-  <script src="{% static 'js/hero.js' %}"></script>
+  <script type="importmap">{"imports": {"three": "{% static 'js/vendor/three.module.js' %}"}}</script>
+  <script type="module" src="{% static 'js/hero.js' %}"></script>
 </section>

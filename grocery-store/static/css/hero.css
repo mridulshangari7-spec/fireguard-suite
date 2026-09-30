@@ -36,3 +36,7 @@
 .hero-link:hover { opacity: 1; }
 @media (min-width: 640px) { .hero-btn { width: 4rem; height: 4rem; } }
 @media (prefers-reduced-motion: reduce) { .hero-item, #hero { transition: none; } .hero-item.is-center .hero-emoji, .hero-item.is-center img { animation: none; } }
+
+.hero-item canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-item.has-3d img, .hero-item.has-3d .hero-emoji, .hero-item.has-3d .hero-floor { display: none; }
+.hero-item.has-3d .hero-tilt { transform: none !important; }

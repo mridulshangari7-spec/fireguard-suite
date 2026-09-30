@@ -14,13 +14,13 @@ from .models import Category, Order, OrderItem, Product
 
 
 HERO_SLIDES = [
-    {'emoji': '🍎', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '?category=fruits',
+    {'emoji': '🍎', 'model': 'apple', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '?category=fruits',
      'text': 'Juicy apples, bananas and oranges picked fresh every morning. Order now.'},
-    {'emoji': '🥦', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '?category=vegetables',
+    {'emoji': '🥦', 'model': 'broccoli', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '?category=vegetables',
      'text': 'Crisp, green and full of flavour, straight from the farm. Order now.'},
-    {'emoji': '🍞', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '?category=bakery',
+    {'emoji': '🍞', 'model': 'bread', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '?category=bakery',
      'text': 'Soft bread and buttery croissants, baked fresh every day. Order now.'},
-    {'emoji': '🥛', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '?category=dairy',
+    {'emoji': '🥛', 'model': 'milk', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '?category=dairy',
      'text': 'Milk, cheese and eggs delivered cold and fresh to your door. Order now.'},
 ]
 

@@ -1,4 +1,6 @@
 // Hero carousel: 4 slides, roles (center/left/right/back) rotate on arrow click.
+import { mount3D } from './hero3d.js';
+
 (() => {
   const root = document.getElementById('hero');
   if (!root) return;
@@ -14,9 +16,9 @@
 
   function style(role) {
     const m = isMobile;
-    const base = { center: { transform: `translateX(-50%) scale(1)`, filter: 'none', opacity: 1, zIndex: 20, left: '50%', height: m ? '64%' : '80%', bottom: m ? '24%' : '4%' },
-      left:  { transform: 'translateX(-50%) scale(1)', filter: 'blur(2px)', opacity: .85, zIndex: 10, left: m ? '20%' : '28%', height: m ? '16%' : '26%', bottom: m ? '34%' : '14%' },
-      right: { transform: 'translateX(-50%) scale(1)', filter: 'blur(2px)', opacity: .85, zIndex: 10, left: m ? '80%' : '72%', height: m ? '16%' : '26%', bottom: m ? '34%' : '14%' },
+    const base = { center: { transform: `translateX(-50%) scale(1)`, filter: 'none', opacity: 1, zIndex: 20, left: '50%', height: m ? '66%' : '96%', bottom: m ? '22%' : '-8%' },
+      left:  { transform: 'translateX(-50%) scale(1)', filter: 'blur(2px)', opacity: .85, zIndex: 10, left: m ? '20%' : '27%', height: m ? '20%' : '30%', bottom: m ? '32%' : '10%' },
+      right: { transform: 'translateX(-50%) scale(1)', filter: 'blur(2px)', opacity: .85, zIndex: 10, left: m ? '80%' : '73%', height: m ? '20%' : '30%', bottom: m ? '32%' : '10%' },
       back:  { transform: 'translateX(-50%) scale(1)', filter: 'blur(4px)', opacity: 1, zIndex: 5, left: '50%', height: m ? '13%' : '22%', bottom: m ? '34%' : '14%' } };
     return base[role];
   }
@@ -50,17 +52,6 @@
   });
   window.addEventListener('resize', () => { isMobile = window.innerWidth < 640; render(); });
 
-  // Pointer tilt on the centre product for a 3D feel.
-  root.addEventListener('mousemove', (e) => {
-    const b = root.getBoundingClientRect();
-    const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
-    const t = root.querySelector('.is-center .hero-tilt');
-    if (t) t.style.transform = `perspective(900px) rotateY(${x * 28}deg) rotateX(${-y * 20}deg)`;
-  });
-  root.addEventListener('mouseleave', () => {
-    const t = root.querySelector('.is-center .hero-tilt');
-    if (t) t.style.transform = '';
-  });
-
   render();
+  try { mount3D(items, slides.map((x) => x.model)); } catch (err) { console.warn('3D disabled, using flat images', err); }
 })();

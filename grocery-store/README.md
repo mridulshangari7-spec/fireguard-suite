@@ -21,7 +21,8 @@ python manage.py runserver
 Open http://127.0.0.1:8000/ (admin at /admin/). Run tests: `python manage.py test`.
 
 ## Hero carousel
-The home page opens with a full-screen 4-slide product carousel (`templates/store/_hero.html`,
-`static/js/hero.js`, `static/css/hero.css`; slide data in `HERO_SLIDES` in `store/views.py`).
-Graphics in `static/img/hero/` are Twemoji SVGs (CC-BY 4.0). To use real 3D-rendered product images,
-drop PNGs in `static/img/hero/` and point each slide's `image` at them.
+The home page opens with a full-screen 4-slide carousel of real 3D grocery characters
+(apple, broccoli, bread, milk) built procedurally with three.js and shown with pointer-follow rotation.
+Files: `templates/store/_hero.html`, `static/js/hero.js` (carousel), `static/js/hero3d.js` (3D models),
+`static/css/hero.css`, `static/js/vendor/` (three.js, MIT). Slide data lives in `HERO_SLIDES` in `store/views.py`.
+If WebGL is unavailable the page falls back to flat Twemoji SVGs in `static/img/hero/` (CC-BY 4.0).
