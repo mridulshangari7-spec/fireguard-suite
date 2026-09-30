@@ -1,10 +1,10 @@
 from django import forms
-from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
 from django.contrib.auth.models import User
 
 from .models import Order
 
-_INPUT = 'w-full rounded-lg border border-gray-300 px-3 py-2 focus:border-green-600 focus:outline-none'
+_INPUT = 'input'
 
 
 class StyledMixin:
@@ -25,3 +25,7 @@ class SignupForm(StyledMixin, UserCreationForm):
     class Meta:
         model = User
         fields = ('username',)
+
+
+class LoginForm(StyledMixin, AuthenticationForm):
+    pass

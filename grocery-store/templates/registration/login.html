@@ -1,11 +1,16 @@
 {% extends 'base.html' %}
 {% block title %}Login{% endblock %}
+{% block accent %}#F5B83D{% endblock %}
 {% block content %}
-<form method="post" class="max-w-sm mx-auto bg-white rounded-xl p-6 space-y-4">
-  <h1 class="text-xl font-bold">Login</h1>{% csrf_token %}
-  {% for f in form %}<div><label class="block text-sm mb-1">{{ f.label }}</label>{{ f }}</div>{% endfor %}
-  {{ form.non_field_errors }}
-  <button class="bg-green-600 text-white rounded-lg px-5 py-2">Login</button>
-</form>
-<script>document.querySelectorAll('form input').forEach(i=>{if(i.type!=='hidden')i.className='w-full rounded-lg border border-gray-300 px-3 py-2'})</script>
+<div class="max-w-md mx-auto">
+  <h1 class="page-title text-center mb-6" style="font-size: clamp(3.5rem, 12vw, 6rem)" data-reveal>Welcome back</h1>
+  <form method="post" class="panel p-7 sm:p-9 space-y-5" data-reveal>
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    {% for f in form %}<div><label class="label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+    {{ form.non_field_errors }}
+    <button class="btn btn-dark w-full">Login →</button>
+    <p class="text-center text-sm" style="color: var(--muted)">New here? <a class="font-bold underline" style="color: var(--ink)" href="{% url 'store:signup' %}">Create an account</a></p>
+  </form>
+</div>
 {% endblock %}

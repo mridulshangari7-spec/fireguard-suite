@@ -1,12 +1,29 @@
 {% extends 'base.html' %}
+{% load store_extras %}
 {% block title %}My orders{% endblock %}
+{% block accent %}#E882B4{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">My orders</h1>
-{% for o in orders %}
-<div class="bg-white rounded-xl p-4 mb-3">
-  <div class="flex justify-between"><b>Order #{{ o.pk }}</b><span class="text-sm">{{ o.get_status_display }} · {{ o.created|date:"d M Y" }}</span></div>
-  <ul class="text-sm text-gray-600 mt-1">{% for i in o.items.all %}<li>{{ i.product.name }} × {{ i.quantity }}</li>{% endfor %}</ul>
-  <p class="font-semibold mt-1">₹{{ o.total }}</p>
+<p class="eyebrow" data-reveal>History</p>
+<h1 class="page-title mt-2 mb-8" data-reveal>My orders</h1>
+<div class="space-y-4">
+  {% for o in orders %}
+  <div class="panel p-6 sm:p-8" data-reveal>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div><p class="display text-3xl">Order #{{ o.pk }}</p><p class="text-sm" style="color: var(--muted)">{{ o.created|date:"d M Y, H:i" }}</p></div>
+      <span class="badge badge-{{ o.status }}">{{ o.get_status_display }}</span>
+    </div>
+    <div class="flex flex-wrap gap-3 mt-5">
+      {% for i in o.items.all %}
+      <div class="flex items-center gap-2 rounded-full pr-4" style="background:#f3f4f6">
+        <div class="pcard-art" style="--c: {{ i.product.category.color }}; width: 2.6rem; border-radius: 999px">{% art i.product %}</div>
+        <span class="text-sm font-semibold">{{ i.product.name }} × {{ i.quantity }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="mt-5 text-right"><span class="text-sm font-semibold" style="color: var(--muted)">Total </span><span class="display text-3xl">₹{{ o.total|floatformat:"-2" }}</span></p>
+  </div>
+  {% empty %}
+  <div class="panel p-12 text-center" data-reveal><p class="display text-4xl mb-2">No orders yet</p><a href="{% url 'store:shop' %}" class="btn btn-dark mt-4">Start shopping →</a></div>
+  {% endfor %}
 </div>
-{% empty %}<p>No orders yet.</p>{% endfor %}
 {% endblock %}

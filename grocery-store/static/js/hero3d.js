@@ -107,6 +107,10 @@ export function mount3D(items, names) {
     pointer.y = (e.clientY / window.innerHeight) * 2 - 1;
   });
 
+  let visible = true;
+  const hero = document.getElementById('hero');
+  if (hero && 'IntersectionObserver' in window) new IntersectionObserver(([en]) => { visible = en.isIntersecting; }).observe(hero);
+
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const entries = items.map((el, i) => {
     const canvas = document.createElement('canvas');
@@ -129,7 +133,7 @@ export function mount3D(items, names) {
 
   (function loop(now) {
     requestAnimationFrame(loop);
-    if (document.hidden) return;
+    if (document.hidden || !visible) return;
     const t = now / 1000;
     for (const e of entries) {
       const w = Math.round(e.el.clientWidth);

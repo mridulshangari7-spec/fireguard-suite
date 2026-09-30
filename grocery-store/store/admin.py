@@ -5,7 +5,7 @@ from .models import Category, Order, OrderItem, Product
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ('name', 'emoji')
+    list_display = ('name', 'emoji', 'color')
 
 
 @admin.register(Product)

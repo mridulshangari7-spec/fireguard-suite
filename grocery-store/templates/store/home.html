@@ -1,10 +1,53 @@
 {% extends 'base.html' %}
-{% block hero %}{% if not category and not q %}{% include 'store/_hero.html' %}{% endif %}{% endblock %}
+{% load static store_extras %}
+{% block title %}Fresh groceries, delivered{% endblock %}
+{% block hero %}{% include 'store/_hero.html' %}{% endblock %}
 {% block content %}
-<h2 class="text-xl font-semibold mb-4">
-  {% if q %}Results for “{{ q }}”{% elif category %}{{ category.emoji }} {{ category.name }}{% else %}All products{% endif %}
-</h2>
-<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
-  {% for p in products %}{% include 'store/_card.html' %}{% empty %}<p class="col-span-full text-gray-500">No products found.</p>{% endfor %}
+<div class="marquee -mx-4 mb-14" aria-hidden="true">
+  <div class="marquee-track">
+    {% for _ in "xx" %}<span>Farm fresh</span><span>Free delivery over ₹499</span><span>Picked this morning</span><span>Best prices</span><span>Cash on delivery</span>{% endfor %}
+  </div>
 </div>
+
+<section class="mb-16">
+  <div class="flex items-end justify-between mb-6" data-reveal>
+    <h2 class="page-title" style="font-size: clamp(2.5rem, 7vw, 5rem)">Shop by aisle</h2>
+    <a href="{% url 'store:shop' %}" class="btn btn-ghost btn-sm hidden sm:inline-flex">All products →</a>
+  </div>
+  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+    {% for c in categories %}
+    <a href="{% url 'store:shop' %}?category={{ c.slug }}" class="cat-tile" style="background: {{ c.color }}; filter: saturate(1.05)" data-reveal>
+      <span class="display">{{ c.name }}</span>
+      <span class="block text-xs font-bold tracking-widest uppercase opacity-90 mt-1">{{ c.products.count }} items</span>
+      {% art c %}
+    </a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="mb-16">
+  <div class="flex items-end justify-between mb-6" data-reveal>
+    <h2 class="page-title" style="font-size: clamp(2.5rem, 7vw, 5rem)">Fresh picks</h2>
+    <a href="{% url 'store:shop' %}" class="btn btn-white btn-sm">See all →</a>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+    {% for p in featured %}{% include 'store/_card.html' %}{% endfor %}
+  </div>
+</section>
+
+<section class="grid md:grid-cols-3 gap-4 mb-16">
+  {% for icon, title, text in features %}
+  <div class="panel p-7" data-reveal>
+    <img src="{% static icon %}" alt="" class="w-14 h-14 mb-4 float">
+    <h3 class="display text-3xl mb-2">{{ title }}</h3>
+    <p style="color: var(--muted)">{{ text }}</p>
+  </div>
+  {% endfor %}
+</section>
+
+<section class="panel p-8 sm:p-14 text-center overflow-hidden" data-reveal>
+  <p class="eyebrow" style="color: var(--muted)">Hungry?</p>
+  <h2 class="display mt-2" style="font-size: clamp(2.5rem, 9vw, 7rem)">Fill your basket<br>in minutes</h2>
+  <a href="{% url 'store:shop' %}" class="btn btn-dark mt-7">Shop now →</a>
+</section>
 {% endblock %}

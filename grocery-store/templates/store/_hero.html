@@ -1,9 +1,7 @@
 {% load static %}
-<section id="hero" class="relative w-full overflow-hidden" style="background-color: {{ hero_slides.0.bg }};">
+<section id="hero" class="relative w-full overflow-hidden">
   <div class="hero-stage">
-    <div class="hero-grain"></div>
     <div class="hero-ghost">Fresh</div>
-    <p class="absolute top-6 left-4 sm:left-8 text-xs font-semibold uppercase text-white" style="z-index:60;opacity:.9;letter-spacing:.18em;">FreshMart</p>
 
     <div class="hero-carousel">
       {% for s in hero_slides %}

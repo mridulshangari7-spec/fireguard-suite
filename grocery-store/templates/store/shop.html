@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load store_extras %}
+{% block title %}{% if category %}{{ category.name }}{% else %}Shop{% endif %}{% endblock %}
+{% block accent %}{% if category %}{{ category.color }}{% else %}#F4845F{% endif %}{% endblock %}
+{% block content %}
+<header class="mb-8">
+  <p class="eyebrow" data-reveal>{% if q %}Search results{% else %}Shop now{% endif %}</p>
+  <h1 class="page-title mt-2" data-reveal>
+    {% if q %}“{{ q }}”{% elif category %}{{ category.name }}{% else %}All products{% endif %}
+  </h1>
+  <p class="text-white font-semibold mt-3" data-reveal>{{ products|length }} item{{ products|length|pluralize }}</p>
+</header>
+
+<div class="flex flex-wrap items-center gap-3 mb-8" data-reveal>
+  <div class="flex gap-2 overflow-x-auto pb-1 w-full sm:w-auto sm:flex-1">
+    <a href="{% url 'store:shop' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="chip {% if not category %}active{% endif %}">All</a>
+    {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip {% if category.pk == c.pk %}active{% endif %}">{{ c.name }}</a>{% endfor %}
+  </div>
+  <form method="get" class="flex items-center gap-2">
+    {% if category %}<input type="hidden" name="category" value="{{ category.slug }}">{% endif %}
+    {% if q %}<input type="hidden" name="q" value="{{ q }}">{% endif %}
+    <select name="sort" onchange="this.form.submit()" class="input" style="width:auto;padding:.5rem 1rem;border-radius:999px" aria-label="Sort">
+      {% for key, label in sorts %}<option value="{{ key }}" {% if sort == key %}selected{% endif %}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if products %}
+<div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-5">
+  {% for p in products %}{% include 'store/_card.html' %}{% endfor %}
+</div>
+{% else %}
+<div class="panel p-12 text-center" data-reveal>
+  <p class="display text-4xl mb-2">Nothing here</p>
+  <p style="color: var(--muted)">We couldn't find matching groceries.</p>
+  <a href="{% url 'store:shop' %}" class="btn btn-dark mt-5">Show all products</a>
+</div>
+{% endif %}
+{% endblock %}

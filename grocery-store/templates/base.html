@@ -1,58 +1,83 @@
-{% load static %}
+{% load static store_extras %}
 <!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}FreshMart{% endblock %} · FreshMart Grocery</title>
+  <title>{% block title %}Fresh groceries{% endblock %} · FreshMart</title>
+  <link rel="icon" href="{% static 'img/emoji/1f6d2.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <link rel="stylesheet" href="{% static 'css/hero.css' %}">
-  <style>body { font-family: 'Inter', sans-serif; }</style>
+  <script>try { var a = sessionStorage.getItem('accent'); if (a) document.documentElement.style.setProperty('--accent', a); } catch (e) {}</script>
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
-  <header class="bg-green-700 text-white sticky top-0 z-10 shadow">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-3">
-      <a href="{% url 'store:home' %}" class="text-xl font-bold">🥬 FreshMart</a>
-      <form action="{% url 'store:home' %}" class="flex-1 min-w-[180px] order-last sm:order-none">
-        <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries…"
-               class="w-full rounded-lg bg-white px-3 py-2 text-gray-800 focus:outline-none">
-      </form>
-      <nav class="flex items-center gap-4 text-sm">
-        {% if user.is_authenticated %}
-          <a href="{% url 'store:orders' %}" class="hover:underline">My orders</a>
-          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="hover:underline">Logout ({{ user.username }})</button></form>
-        {% else %}
-          <a href="{% url 'login' %}" class="hover:underline">Login</a>
-          <a href="{% url 'store:signup' %}" class="hover:underline">Sign up</a>
-        {% endif %}
-        <a href="{% url 'store:cart' %}" class="bg-white text-green-700 rounded-full px-3 py-1 font-semibold">
-          🛒 <span id="cart-count">{{ cart_count }}</span>
-        </a>
+<body class="page-enter" data-accent="{% block accent %}#F4845F{% endblock %}">
+  <div class="site-grain"></div>
+
+  <header class="site-header">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+      <a href="{% url 'store:home' %}" class="brand"><img src="{% static 'img/emoji/1f966.svg' %}" alt="">FreshMart</a>
+      <nav class="hidden lg:flex items-center gap-6 flex-1">
+        <a href="{% url 'store:shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' and not request.GET.category %}active{% endif %}">Shop</a>
+        {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link {% if request.GET.category == c.slug %}active{% endif %}">{{ c.name }}</a>{% endfor %}
       </nav>
-    </div>
-    <div class="bg-green-800 text-sm">
-      <div class="max-w-6xl mx-auto px-4 py-2 flex gap-4 overflow-x-auto whitespace-nowrap">
-        <a href="{% url 'store:home' %}" class="hover:underline">All</a>
-        {% for c in nav_categories %}<a href="{% url 'store:home' %}?category={{ c.slug }}" class="hover:underline">{{ c.emoji }} {{ c.name }}</a>{% endfor %}
+      <div class="flex items-center gap-3 ml-auto text-sm">
+        <div class="hidden sm:block">
+          <form action="{% url 'store:shop' %}" class="search" role="search">
+            <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries" aria-label="Search">
+            <button class="btn-plus btn" style="width:2rem;height:2rem;font-size:.9rem" aria-label="Search">→</button>
+          </form>
+        </div>
+        {% if user.is_authenticated %}
+          <div class="hidden sm:flex items-center gap-4">
+            <a href="{% url 'store:orders' %}" class="nav-link">Orders</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link">Logout</button></form>
+          </div>
+        {% else %}
+          <a href="{% url 'login' %}" class="nav-link">Login</a>
+          <div class="hidden sm:block"><a href="{% url 'store:signup' %}" class="btn btn-white btn-sm">Sign up</a></div>
+        {% endif %}
+        <a href="{% url 'store:cart' %}" id="cart-pill" class="cart-pill"><img src="{% static 'img/emoji/1f6d2.svg' %}" alt="Cart"><span id="cart-count">{{ cart_count }}</span></a>
+      </div>
+      <div class="w-full sm:hidden">
+        <form action="{% url 'store:shop' %}" class="search" role="search">
+          <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries" aria-label="Search">
+          <button class="btn-plus btn" style="width:2rem;height:2rem;font-size:.9rem" aria-label="Search">→</button>
+        </form>
+      </div>
+      <div class="w-full lg:hidden flex gap-5 overflow-x-auto pb-1 -mb-1">
+        <a href="{% url 'store:shop' %}" class="nav-link">Shop</a>
+        {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link">{{ c.name }}</a>{% endfor %}
       </div>
     </div>
   </header>
 
-  {% if messages %}
-  <div class="max-w-6xl mx-auto w-full px-4 mt-4 space-y-2">
-    {% for m in messages %}<div class="rounded-lg px-4 py-2 {% if m.tags == 'error' %}bg-red-100 text-red-800{% else %}bg-green-100 text-green-800{% endif %}">{{ m }}</div>{% endfor %}
-  </div>
-  {% endif %}
+  {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
 
-  {% block hero %}{% endblock %}
+  <div class="hero-wrap">{% block hero %}{% endblock %}</div>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">{% block content %}{% endblock %}</main>
+  <main class="max-w-6xl mx-auto w-full px-4 py-8 sm:py-12 flex-1">{% block content %}{% endblock %}</main>
 
-  <div id="toast" class="fixed bottom-4 right-4 bg-gray-900 text-white rounded-lg px-4 py-2 hidden"></div>
-  <footer class="text-center text-sm text-gray-500 py-6">© FreshMart — fresh groceries, delivered. · Hero graphics: <a class="underline" href="https://github.com/twitter/twemoji">Twemoji</a> (CC-BY 4.0)</footer>
+  <div id="toast" class="toast" role="status"></div>
+
+  <footer class="site-footer">
+    <div class="max-w-6xl mx-auto px-4">
+      <div class="grid gap-8 sm:grid-cols-3 border-t-2 border-white/60 pt-8 text-sm">
+        <div><p class="display text-3xl mb-2">Fresh, fast, local.</p><p class="opacity-90 max-w-xs">Groceries picked this morning and delivered to your door.</p></div>
+        <div><p class="eyebrow mb-3">Shop</p><ul class="space-y-1 font-semibold">
+          {% for c in nav_categories %}<li><a class="hover:underline" href="{% url 'store:shop' %}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
+        <div><p class="eyebrow mb-3">Account</p><ul class="space-y-1 font-semibold">
+          <li><a class="hover:underline" href="{% url 'store:cart' %}">Cart</a></li>
+          <li><a class="hover:underline" href="{% url 'store:orders' %}">My orders</a></li>
+          <li><a class="hover:underline" href="{% url 'login' %}">Login</a></li></ul></div>
+      </div>
+      <div class="wordmark mt-8 select-none">FreshMart</div>
+      <p class="text-xs opacity-80 pb-6 pt-2">© FreshMart · College project · Graphics: <a class="underline" href="https://github.com/twitter/twemoji">Twemoji</a> (CC-BY 4.0), <a class="underline" href="https://threejs.org">three.js</a> (MIT)</p>
+    </div>
+  </footer>
   <script src="{% static 'js/app.js' %}"></script>
 </body>
 </html>

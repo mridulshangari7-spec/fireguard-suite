@@ -10,8 +10,10 @@ class StoreFlowTests(TestCase):
         self.p = Product.objects.create(category=cat, name='Apple', price=10, stock=5)
 
     def test_browse_and_search(self):
-        self.assertContains(self.client.get(reverse('store:home')), 'Apple')
-        self.assertNotContains(self.client.get(reverse('store:home'), {'q': 'zzz'}), 'Apple</h3>')
+        self.assertContains(self.client.get(reverse('store:shop')), 'Apple')
+        self.assertNotContains(self.client.get(reverse('store:shop'), {'q': 'zzz'}), 'Apple</h3>')
+        self.assertContains(self.client.get(reverse('store:shop'), {'category': 'fruits', 'sort': 'price_desc'}), 'Apple')
+        self.assertEqual(self.client.get(reverse('store:home')).status_code, 200)
 
     def test_cart_caps_at_stock_and_checkout_reduces_stock(self):
         self.client.post(reverse('store:cart_add', args=[self.p.id]), {'quantity': 99})
@@ -26,3 +28,18 @@ class StoreFlowTests(TestCase):
         order = Order.objects.create(full_name='A', phone='1', address='x')
         r = self.client.get(reverse('store:order_done', args=[order.pk]))
         self.assertRedirects(r, reverse('store:home'))
+
+
+class PageRenderTests(TestCase):
+    def setUp(self):
+        cat = Category.objects.create(name='Dairy', color='#6EB5FF', emoji='🥛')
+        self.p = Product.objects.create(category=cat, name='Milk', price=56, stock=3, emoji='🥛')
+
+    def test_all_public_pages_render(self):
+        for url in (reverse('store:home'), reverse('store:shop'), reverse('store:shop') + '?category=dairy&sort=price_asc',
+                    self.p.get_absolute_url(), reverse('store:cart'), reverse('login'), reverse('store:signup')):
+            self.assertEqual(self.client.get(url).status_code, 200, url)
+
+    def test_signup_then_orders_page(self):
+        self.client.post(reverse('store:signup'), {'username': 'sam', 'password1': 'S3cure-pass-99', 'password2': 'S3cure-pass-99'})
+        self.assertContains(self.client.get(reverse('store:orders')), 'No orders yet')

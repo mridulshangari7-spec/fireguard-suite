@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.db.models import F, Q
+from django.urls import reverse
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.templatetags.static import static
@@ -14,19 +15,35 @@ from .models import Category, Order, OrderItem, Product
 
 
 HERO_SLIDES = [
-    {'emoji': '🍎', 'model': 'apple', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '?category=fruits',
+    {'emoji': '🍎', 'model': 'apple', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '/shop/?category=fruits',
      'text': 'Juicy apples, bananas and oranges picked fresh every morning. Order now.'},
-    {'emoji': '🥦', 'model': 'broccoli', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '?category=vegetables',
+    {'emoji': '🥦', 'model': 'broccoli', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '/shop/?category=vegetables',
      'text': 'Crisp, green and full of flavour, straight from the farm. Order now.'},
-    {'emoji': '🍞', 'model': 'bread', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '?category=bakery',
+    {'emoji': '🍞', 'model': 'bread', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '/shop/?category=bakery',
      'text': 'Soft bread and buttery croissants, baked fresh every day. Order now.'},
-    {'emoji': '🥛', 'model': 'milk', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '?category=dairy',
+    {'emoji': '🥛', 'model': 'milk', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '/shop/?category=dairy',
      'text': 'Milk, cheese and eggs delivered cold and fresh to your door. Order now.'},
 ]
 
 
+FEATURES = [
+    ('img/emoji/1f69a.svg', 'Fast delivery', 'Order before noon and get it the same day, right to your door.'),
+    ('img/emoji/1f331.svg', 'Always fresh', 'Produce is picked each morning and never sits in a warehouse.'),
+    ('img/emoji/1f4b0.svg', 'Fair prices', 'Straight from the farm, so you pay for food, not middlemen.'),
+]
+
+
 def home(request):
-    products = Product.objects.filter(is_active=True)
+    featured = Product.objects.filter(is_active=True, stock__gt=0).select_related('category').order_by('?')[:8]
+    return render(request, 'store/home.html', {
+        'hero_slides': HERO_SLIDES, 'categories': Category.objects.all(), 'featured': featured, 'features': FEATURES})
+
+
+SORTS = {'name': ('name', 'A – Z'), 'price_asc': ('price', 'Price: low to high'), 'price_desc': ('-price', 'Price: high to low')}
+
+
+def shop(request):
+    products = Product.objects.filter(is_active=True).select_related('category')
     category = None
     if slug := request.GET.get('category'):
         category = get_object_or_404(Category, slug=slug)
@@ -34,13 +51,19 @@ def home(request):
     q = request.GET.get('q', '').strip()
     if q:
         products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
-    return render(request, 'store/home.html', {'products': products, 'category': category, 'q': q,
-                                               'hero_slides': HERO_SLIDES})
+    sort = request.GET.get('sort', 'name')
+    if sort not in SORTS:
+        sort = 'name'
+    products = products.order_by(SORTS[sort][0])
+    return render(request, 'store/shop.html', {
+        'products': products, 'category': category, 'q': q, 'sort': sort,
+        'sorts': [(k, v[1]) for k, v in SORTS.items()]})
 
 
 def product_detail(request, slug):
-    product = get_object_or_404(Product, slug=slug, is_active=True)
-    return render(request, 'store/product.html', {'product': product})
+    product = get_object_or_404(Product.objects.select_related('category'), slug=slug, is_active=True)
+    related = Product.objects.filter(category=product.category, is_active=True).exclude(pk=product.pk)[:4]
+    return render(request, 'store/product.html', {'product': product, 'related': related})
 
 
 def cart_detail(request):

@@ -1,25 +1,45 @@
 {% extends 'base.html' %}
+{% load store_extras %}
 {% block title %}{{ product.name }}{% endblock %}
+{% block accent %}{{ product.category.color }}{% endblock %}
 {% block content %}
-<div class="bg-white rounded-2xl p-6 grid md:grid-cols-2 gap-8">
-  <div class="text-center">
-    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" class="max-h-72 mx-auto">
-    {% else %}<div class="text-9xl">{{ product.emoji }}</div>{% endif %}
+<a href="{% url 'store:shop' %}?category={{ product.category.slug }}" class="eyebrow inline-block mb-4 hover:underline">← {{ product.category.name }}</a>
+<section class="grid md:grid-cols-2 gap-5 items-stretch" data-fly-scope>
+  <div class="relative rounded-[2rem] overflow-hidden min-h-[22rem] sm:min-h-[30rem] grid place-items-center" style="background: rgba(255,255,255,.18)" data-reveal>
+    <span class="display absolute inset-0 grid place-items-center text-white select-none pointer-events-none" style="font-size: clamp(3.5rem, 11vw, 8.5rem); text-align:center; line-height:.9; padding: 0 1rem; overflow-wrap: anywhere">{{ product.name }}</span>
+    <div class="relative w-3/5 aspect-square float" data-fly-src data-tilt style="filter: drop-shadow(0 2rem 1.5rem rgba(0,0,0,.3))">
+      {% art product 'w-full h-full object-contain' %}
+    </div>
   </div>
-  <div>
-    <a href="{% url 'store:home' %}?category={{ product.category.slug }}" class="text-sm text-green-700">{{ product.category }}</a>
-    <h1 class="text-3xl font-bold">{{ product.name }}</h1>
-    <p class="text-gray-500">{{ product.unit }}</p>
-    <p class="text-3xl font-bold text-green-700 my-4">₹{{ product.price }}</p>
-    <p class="mb-4">{{ product.description }}</p>
-    {% if product.stock %}
-    <form method="post" action="{% url 'store:cart_add' product.id %}" class="flex gap-3 items-center">
-      {% csrf_token %}
-      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="w-20 rounded-lg border px-3 py-2">
-      <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-5 py-2">Add to cart</button>
-      <span class="text-sm text-gray-500">{{ product.stock }} in stock</span>
-    </form>
-    {% else %}<p class="text-red-600">Out of stock</p>{% endif %}
+
+  <div class="panel p-7 sm:p-10 flex flex-col" data-reveal>
+    <p class="eyebrow" style="color: var(--muted)">{{ product.category.name }} · {{ product.unit }}</p>
+    <h1 class="display mt-2" style="font-size: clamp(2.6rem, 6vw, 4.5rem)">{{ product.name }}</h1>
+    <p class="display mt-4" style="font-size: 3rem">₹{{ product.price|floatformat:"-2" }}</p>
+    <p class="mt-4 leading-relaxed" style="color: var(--muted)">{{ product.description }}</p>
+    <div class="mt-auto pt-8">
+      {% if product.stock %}
+      <form method="post" action="{% url 'store:cart_add' product.id %}" class="add-to-cart flex flex-wrap items-center gap-4">
+        {% csrf_token %}
+        <div class="stepper" data-stepper>
+          <button type="button" data-step="-1" aria-label="Less">−</button>
+          <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
+          <button type="button" data-step="1" aria-label="More">+</button>
+        </div>
+        <button class="btn btn-dark">Add to cart</button>
+        <span class="text-sm font-semibold" style="color: var(--muted)">{{ product.stock }} in stock</span>
+      </form>
+      {% else %}<p class="display text-3xl">Sold out</p>{% endif %}
+    </div>
   </div>
-</div>
+</section>
+
+{% if related %}
+<section class="mt-16">
+  <h2 class="page-title mb-6" style="font-size: clamp(2.5rem, 6vw, 4.5rem)" data-reveal>You may also like</h2>
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+    {% for p in related %}{% include 'store/_card.html' %}{% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

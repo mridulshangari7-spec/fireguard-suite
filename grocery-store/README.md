@@ -3,7 +3,9 @@
 Stack: Python, Django, HTML, CSS (Tailwind via CDN), JavaScript.
 
 ## Features
-- Product catalogue with categories, search, product pages
+- Consistent animated design on every page: Anton headings, saturated page colours that morph between pages, grain, white panels
+- Home (3D hero carousel, aisles, fresh picks), Shop page (category chips, search, sort), product pages with related items
+- Motion: page fade, scroll reveal, 3D card tilt, product-flies-to-cart, marquee, confetti on order success
 - Session-based cart (AJAX "Add" button), stock-aware quantities
 - Checkout (cash on delivery), order confirmation, order history for logged-in users
 - Signup / login / logout
@@ -14,7 +16,7 @@ Stack: Python, Django, HTML, CSS (Tailwind via CDN), JavaScript.
 cd grocery-store
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed            # sample products
+python manage.py seed            # sample products (safe to re-run after updates)
 python manage.py createsuperuser # for /admin/
 python manage.py runserver
 ```
@@ -26,3 +28,8 @@ The home page opens with a full-screen 4-slide carousel of real 3D grocery chara
 Files: `templates/store/_hero.html`, `static/js/hero.js` (carousel), `static/js/hero3d.js` (3D models),
 `static/css/hero.css`, `static/js/vendor/` (three.js, MIT). Slide data lives in `HERO_SLIDES` in `store/views.py`.
 If WebGL is unavailable the page falls back to flat Twemoji SVGs in `static/img/hero/` (CC-BY 4.0).
+
+## Design system
+`static/css/theme.css` (colours, buttons, panels, cards, motion) and `static/js/app.js` (page transitions, reveal, tilt, cart animation).
+Each page sets its accent colour with `{% block accent %}`; categories carry their own `color` (editable in admin).
+After pulling updates run `python manage.py migrate` and `python manage.py seed`.

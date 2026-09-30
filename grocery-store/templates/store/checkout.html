@@ -1,18 +1,30 @@
 {% extends 'base.html' %}
+{% load store_extras %}
 {% block title %}Checkout{% endblock %}
+{% block accent %}#6EB5FF{% endblock %}
 {% block content %}
-<h1 class="text-2xl font-bold mb-4">Checkout</h1>
-<div class="grid md:grid-cols-2 gap-6">
-  <form method="post" class="bg-white rounded-xl p-6 space-y-4">
+<p class="eyebrow" data-reveal>Almost there</p>
+<h1 class="page-title mt-2 mb-8" data-reveal>Checkout</h1>
+<div class="grid lg:grid-cols-[1fr_24rem] gap-5 items-start">
+  <form method="post" class="panel p-7 sm:p-10 space-y-5" data-reveal>
     {% csrf_token %}
-    {% for f in form %}<div><label class="block text-sm font-medium mb-1">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
-    <p class="text-sm text-gray-500">Payment: cash on delivery.</p>
-    <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-6 py-2">Place order</button>
+    <p class="display text-3xl">Delivery details</p>
+    {% for f in form %}<div><label class="label" for="{{ f.id_for_label }}">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+    <div class="rounded-2xl p-4 font-semibold text-sm" style="background:#f3f4f6">💵 Payment: cash on delivery</div>
+    <button class="btn btn-dark w-full sm:w-auto">Place order →</button>
   </form>
-  <div class="bg-white rounded-xl p-6">
-    <h2 class="font-semibold mb-3">Order summary</h2>
-    {% for i in items %}<div class="flex justify-between py-1"><span>{{ i.product.name }} × {{ i.quantity }}</span><span>₹{{ i.subtotal }}</span></div>{% endfor %}
-    <div class="flex justify-between border-t mt-3 pt-3 font-bold"><span>Total</span><span>₹{{ total }}</span></div>
-  </div>
+  <aside class="panel p-7 lg:sticky" style="top: calc(var(--header-h) + 1rem)" data-reveal>
+    <p class="eyebrow" style="color: var(--muted)">Your order</p>
+    <div class="mt-4 space-y-3">
+      {% for i in items %}
+      <div class="flex items-center gap-3">
+        <div class="pcard-art shrink-0" style="--c: {{ i.product.category.color }}; width: 3.2rem; border-radius: .8rem">{% art i.product %}</div>
+        <div class="flex-1 min-w-0"><p class="font-bold truncate">{{ i.product.name }}</p><p class="text-xs" style="color: var(--muted)">Qty {{ i.quantity }}</p></div>
+        <span class="font-bold">₹{{ i.subtotal|floatformat:"-2" }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="flex justify-between items-end mt-5 pt-5 border-t border-gray-100"><span class="font-bold">Total</span><span class="display text-4xl">₹{{ total|floatformat:"-2" }}</span></div>
+  </aside>
 </div>
 {% endblock %}

@@ -30,7 +30,7 @@ import { mount3D } from './hero3d.js';
       Object.assign(el.style, style(role));
       el.classList.toggle('is-center', role === 'center');
     });
-    root.style.backgroundColor = slides[active].bg;
+    (window.setAccent || ((c) => document.documentElement.style.setProperty('--accent', c)))(slides[active].bg);
     root.querySelector('#hero-title').textContent = slides[active].title;
     root.querySelector('#hero-text').textContent = slides[active].text;
     root.querySelector('#hero-link').href = slides[active].href;

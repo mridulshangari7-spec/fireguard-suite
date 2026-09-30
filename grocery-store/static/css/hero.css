@@ -1,6 +1,6 @@
 /* Full-viewport hero carousel (TOONHUB-style) for FreshMart */
-#hero { font-family: 'Inter', sans-serif; transition: background-color 650ms cubic-bezier(0.4, 0, 0.2, 1); isolation: isolate; }
-#hero .hero-stage { position: relative; width: 100%; height: calc(100vh - 100px); min-height: 560px; overflow: hidden; }
+#hero { font-family: 'Inter', sans-serif; isolation: isolate; }
+#hero .hero-stage { position: relative; width: 100%; height: calc(100vh - var(--header-h, 76px)); height: calc(100svh - var(--header-h, 76px)); min-height: 560px; overflow: hidden; }
 .hero-grain {
   position: absolute; inset: 0; pointer-events: none; z-index: 50; opacity: .4; background-size: 200px 200px; background-repeat: repeat;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");

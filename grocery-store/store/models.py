@@ -10,6 +10,7 @@ class Category(models.Model):
     name = models.CharField(max_length=80, unique=True)
     slug = models.SlugField(unique=True, blank=True)
     emoji = models.CharField(max_length=4, blank=True)
+    color = models.CharField(max_length=7, default='#F4845F', help_text='Hex colour used as the page accent')
 
     class Meta:
         verbose_name_plural = 'categories'
