@@ -33,3 +33,6 @@ If WebGL is unavailable the page falls back to flat Twemoji SVGs in `static/img/
 `static/css/theme.css` (colours, buttons, panels, cards, motion) and `static/js/app.js` (page transitions, reveal, tilt, cart animation).
 Each page sets its accent colour with `{% block accent %}`; categories carry their own `color` (editable in admin).
 After pulling updates run `python manage.py migrate` and `python manage.py seed`.
+
+## Hosting
+See `DEPLOY.md` for free hosting on PythonAnywhere.
