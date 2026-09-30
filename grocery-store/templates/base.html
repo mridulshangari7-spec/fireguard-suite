@@ -5,7 +5,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}FreshMart{% endblock %} · FreshMart Grocery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="{% static 'css/hero.css' %}">
+  <style>body { font-family: 'Inter', sans-serif; }</style>
 </head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col">
   <header class="bg-green-700 text-white sticky top-0 z-10 shadow">
@@ -42,10 +47,12 @@
   </div>
   {% endif %}
 
+  {% block hero %}{% endblock %}
+
   <main class="max-w-6xl mx-auto w-full px-4 py-6 flex-1">{% block content %}{% endblock %}</main>
 
   <div id="toast" class="fixed bottom-4 right-4 bg-gray-900 text-white rounded-lg px-4 py-2 hidden"></div>
-  <footer class="text-center text-sm text-gray-500 py-6">© FreshMart — fresh groceries, delivered.</footer>
+  <footer class="text-center text-sm text-gray-500 py-6">© FreshMart — fresh groceries, delivered. · Hero graphics: <a class="underline" href="https://github.com/twitter/twemoji">Twemoji</a> (CC-BY 4.0)</footer>
   <script src="{% static 'js/app.js' %}"></script>
 </body>
 </html>

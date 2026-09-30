@@ -5,11 +5,24 @@ from django.db import transaction
 from django.db.models import F, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.templatetags.static import static
 from django.views.decorators.http import require_POST
 
 from .cart import Cart
 from .forms import CheckoutForm, SignupForm
 from .models import Category, Order, OrderItem, Product
+
+
+HERO_SLIDES = [
+    {'emoji': '🍎', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '?category=fruits',
+     'text': 'Juicy apples, bananas and oranges picked fresh every morning. Order now.'},
+    {'emoji': '🥦', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '?category=vegetables',
+     'text': 'Crisp, green and full of flavour, straight from the farm. Order now.'},
+    {'emoji': '🍞', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '?category=bakery',
+     'text': 'Soft bread and buttery croissants, baked fresh every day. Order now.'},
+    {'emoji': '🥛', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '?category=dairy',
+     'text': 'Milk, cheese and eggs delivered cold and fresh to your door. Order now.'},
+]
 
 
 def home(request):
@@ -21,7 +34,8 @@ def home(request):
     q = request.GET.get('q', '').strip()
     if q:
         products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
-    return render(request, 'store/home.html', {'products': products, 'category': category, 'q': q})
+    return render(request, 'store/home.html', {'products': products, 'category': category, 'q': q,
+                                               'hero_slides': HERO_SLIDES})
 
 
 def product_detail(request, slug):
