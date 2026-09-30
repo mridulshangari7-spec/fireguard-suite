@@ -13,7 +13,7 @@
       <a href="{% url 'store:home' %}" class="text-xl font-bold">🥬 FreshMart</a>
       <form action="{% url 'store:home' %}" class="flex-1 min-w-[180px] order-last sm:order-none">
         <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries…"
-               class="w-full rounded-lg px-3 py-2 text-gray-800 focus:outline-none">
+               class="w-full rounded-lg bg-white px-3 py-2 text-gray-800 focus:outline-none">
       </form>
       <nav class="flex items-center gap-4 text-sm">
         {% if user.is_authenticated %}

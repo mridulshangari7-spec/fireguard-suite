@@ -3,7 +3,7 @@
 {% block content %}
 <h1 class="text-2xl font-bold mb-4">Your cart</h1>
 {% if items %}
-<div class="bg-white rounded-xl divide-y">
+<div class="bg-white rounded-xl divide-y divide-gray-200">
   {% for i in items %}
   <div class="p-4 flex items-center gap-4">
     <span class="text-4xl">{{ i.product.emoji }}</span>
