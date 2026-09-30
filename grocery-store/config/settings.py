@@ -27,6 +27,9 @@ SECRET_KEY = os.environ.get("SECRET_KEY", "django-insecure-dev-only-change-me")
 DEBUG = os.environ.get("DEBUG", "1") == "1"  # set DEBUG=0 in production
 
 ALLOWED_HOSTS = [h.strip() for h in os.environ.get("ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if h.strip()]
+RENDER_HOST = os.environ.get("RENDER_EXTERNAL_HOSTNAME")  # set automatically on Render
+if RENDER_HOST:
+    ALLOWED_HOSTS.append(RENDER_HOST)
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.environ.get("CSRF_TRUSTED_ORIGINS", "").split(",") if o.strip()]
 
 
@@ -132,6 +135,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_REDIRECT_URL = 'store:home'
 LOGOUT_REDIRECT_URL = 'store:home'
 LOGIN_URL = 'login'
+
+if RENDER_HOST:
+    CSRF_TRUSTED_ORIGINS.append(f"https://{RENDER_HOST}")
 
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 if not DEBUG:

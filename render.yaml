@@ -1,0 +1,23 @@
+# Render Blueprint for the FreshMart Django app (lives in the grocery-store/ folder of this repo).
+services:
+  - type: web
+    name: freshmart
+    runtime: python
+    plan: free
+    branch: claude/grocery-store-project-od797j
+    rootDir: grocery-store
+    buildCommand: ./build.sh
+    startCommand: gunicorn config.wsgi
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DJANGO_SUPERUSER_USERNAME
+        value: admin
+      - key: DJANGO_SUPERUSER_EMAIL
+        value: admin@example.com
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false

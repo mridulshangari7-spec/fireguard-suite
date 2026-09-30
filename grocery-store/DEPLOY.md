@@ -57,3 +57,20 @@ then press **Reload** on the Web tab.
 - Free accounts must press "Run until 3 months from today" on the Web tab now and then, or the site expires.
 - Settings read `DEBUG`, `SECRET_KEY`, `ALLOWED_HOSTS`, `CSRF_TRUSTED_ORIGINS` from environment variables;
   with none set the project runs in local development mode.
+
+---
+
+# Alternative: Render.com (connects straight to GitHub, works with private repos)
+
+Free plan caveats: the site sleeps after ~15 min idle (first visit takes ~50 s to wake), and the SQLite
+database is reset on every restart/deploy (sample products are re-created; new orders are lost). Fine for a demo.
+
+1. Sign up at https://render.com with your GitHub account and allow access to the `fireguard-suite` repo.
+2. **New → Blueprint** → choose `fireguard-suite`. Render reads `render.yaml` (branch `claude/grocery-store-project-od797j`).
+3. When asked, enter a value for `DJANGO_SUPERUSER_PASSWORD` (your admin password), then **Apply**.
+4. Wait for the build to finish (~5 min). Your site is at `https://freshmart-xxxx.onrender.com`; admin is at `/admin/`
+   (username `admin`).
+
+Manual setup instead of a Blueprint: **New → Web Service**, Root Directory `grocery-store`, Build Command `./build.sh`,
+Start Command `gunicorn config.wsgi`, and set env vars `DEBUG=0`, `SECRET_KEY`, `PYTHON_VERSION=3.12.3`,
+`DJANGO_SUPERUSER_USERNAME`, `DJANGO_SUPERUSER_EMAIL`, `DJANGO_SUPERUSER_PASSWORD`.
