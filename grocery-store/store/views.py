@@ -1,0 +1,109 @@
+from django.contrib import messages
+from django.contrib.auth import login
+from django.contrib.auth.decorators import login_required
+from django.db import transaction
+from django.db.models import F, Q
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
+
+from .cart import Cart
+from .forms import CheckoutForm, SignupForm
+from .models import Category, Order, OrderItem, Product
+
+
+def home(request):
+    products = Product.objects.filter(is_active=True)
+    category = None
+    if slug := request.GET.get('category'):
+        category = get_object_or_404(Category, slug=slug)
+        products = products.filter(category=category)
+    q = request.GET.get('q', '').strip()
+    if q:
+        products = products.filter(Q(name__icontains=q) | Q(description__icontains=q))
+    return render(request, 'store/home.html', {'products': products, 'category': category, 'q': q})
+
+
+def product_detail(request, slug):
+    product = get_object_or_404(Product, slug=slug, is_active=True)
+    return render(request, 'store/product.html', {'product': product})
+
+
+def cart_detail(request):
+    cart = Cart(request)
+    return render(request, 'store/cart.html', {'items': list(cart.items()), 'total': cart.total()})
+
+
+@require_POST
+def cart_add(request, product_id):
+    product = get_object_or_404(Product, id=product_id, is_active=True)
+    try:
+        qty = max(1, int(request.POST.get('quantity', 1)))
+    except ValueError:
+        qty = 1
+    cart = Cart(request)
+    cart.add(product, qty)
+    if request.headers.get('x-requested-with') == 'XMLHttpRequest':
+        return JsonResponse({'count': cart.count(), 'name': product.name})
+    messages.success(request, f'Added {product.name} to cart.')
+    return redirect(request.POST.get('next') or 'store:cart')
+
+
+@require_POST
+def cart_update(request, product_id):
+    product = get_object_or_404(Product, id=product_id)
+    try:
+        qty = int(request.POST.get('quantity', 0))
+    except ValueError:
+        qty = 0
+    Cart(request).set(product, qty)
+    return redirect('store:cart')
+
+
+@transaction.atomic
+def checkout(request):
+    cart = Cart(request)
+    items = list(cart.items())
+    if not items:
+        messages.info(request, 'Your cart is empty.')
+        return redirect('store:home')
+    initial = {'full_name': request.user.get_full_name() or request.user.username} if request.user.is_authenticated else {}
+    form = CheckoutForm(request.POST or None, initial=initial)
+    if request.method == 'POST' and form.is_valid():
+        order = form.save(commit=False)
+        if request.user.is_authenticated:
+            order.user = request.user
+        order.save()
+        for it in items:
+            p = Product.objects.select_for_update().get(pk=it['product'].pk)
+            if p.stock < it['quantity']:
+                transaction.set_rollback(True)
+                messages.error(request, f'Sorry, only {p.stock} of {p.name} left.')
+                return redirect('store:cart')
+            OrderItem.objects.create(order=order, product=p, price=p.price, quantity=it['quantity'])
+            Product.objects.filter(pk=p.pk).update(stock=F('stock') - it['quantity'])
+        cart.clear()
+        request.session['last_order'] = order.pk
+        return redirect('store:order_done', order.pk)
+    return render(request, 'store/checkout.html', {'form': form, 'items': items, 'total': cart.total()})
+
+
+def order_done(request, pk):
+    order = get_object_or_404(Order, pk=pk)
+    owner = request.user.is_authenticated and order.user_id == request.user.id
+    if request.session.get('last_order') != order.pk and not owner:
+        return redirect('store:home')
+    return render(request, 'store/order_done.html', {'order': order})
+
+
+@login_required
+def my_orders(request):
+    return render(request, 'store/orders.html', {'orders': request.user.orders.prefetch_related('items__product')})
+
+
+def signup(request):
+    form = SignupForm(request.POST or None)
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.save())
+        return redirect('store:home')
+    return render(request, 'registration/signup.html', {'form': form})

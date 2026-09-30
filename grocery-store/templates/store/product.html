@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% block title %}{{ product.name }}{% endblock %}
+{% block content %}
+<div class="bg-white rounded-2xl p-6 grid md:grid-cols-2 gap-8">
+  <div class="text-center">
+    {% if product.image %}<img src="{{ product.image.url }}" alt="{{ product.name }}" class="max-h-72 mx-auto">
+    {% else %}<div class="text-9xl">{{ product.emoji }}</div>{% endif %}
+  </div>
+  <div>
+    <a href="{% url 'store:home' %}?category={{ product.category.slug }}" class="text-sm text-green-700">{{ product.category }}</a>
+    <h1 class="text-3xl font-bold">{{ product.name }}</h1>
+    <p class="text-gray-500">{{ product.unit }}</p>
+    <p class="text-3xl font-bold text-green-700 my-4">₹{{ product.price }}</p>
+    <p class="mb-4">{{ product.description }}</p>
+    {% if product.stock %}
+    <form method="post" action="{% url 'store:cart_add' product.id %}" class="flex gap-3 items-center">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" class="w-20 rounded-lg border px-3 py-2">
+      <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-5 py-2">Add to cart</button>
+      <span class="text-sm text-gray-500">{{ product.stock }} in stock</span>
+    </form>
+    {% else %}<p class="text-red-600">Out of stock</p>{% endif %}
+  </div>
+</div>
+{% endblock %}

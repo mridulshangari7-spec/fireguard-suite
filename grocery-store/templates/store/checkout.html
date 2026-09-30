@@ -1,0 +1,18 @@
+{% extends 'base.html' %}
+{% block title %}Checkout{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Checkout</h1>
+<div class="grid md:grid-cols-2 gap-6">
+  <form method="post" class="bg-white rounded-xl p-6 space-y-4">
+    {% csrf_token %}
+    {% for f in form %}<div><label class="block text-sm font-medium mb-1">{{ f.label }}</label>{{ f }}{{ f.errors }}</div>{% endfor %}
+    <p class="text-sm text-gray-500">Payment: cash on delivery.</p>
+    <button class="bg-green-600 hover:bg-green-700 text-white rounded-lg px-6 py-2">Place order</button>
+  </form>
+  <div class="bg-white rounded-xl p-6">
+    <h2 class="font-semibold mb-3">Order summary</h2>
+    {% for i in items %}<div class="flex justify-between py-1"><span>{{ i.product.name }} × {{ i.quantity }}</span><span>₹{{ i.subtotal }}</span></div>{% endfor %}
+    <div class="flex justify-between border-t mt-3 pt-3 font-bold"><span>Total</span><span>₹{{ total }}</span></div>
+  </div>
+</div>
+{% endblock %}

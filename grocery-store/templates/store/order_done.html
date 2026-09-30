@@ -1,0 +1,9 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="bg-white rounded-2xl p-8 text-center">
+  <div class="text-6xl">✅</div>
+  <h1 class="text-2xl font-bold mt-2">Thank you, {{ order.full_name }}!</h1>
+  <p class="mt-1">Order #{{ order.pk }} placed — total ₹{{ order.total }}.</p>
+  <a href="{% url 'store:home' %}" class="inline-block mt-4 text-green-700 underline">Continue shopping</a>
+</div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+{% block title %}Cart{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold mb-4">Your cart</h1>
+{% if items %}
+<div class="bg-white rounded-xl divide-y">
+  {% for i in items %}
+  <div class="p-4 flex items-center gap-4">
+    <span class="text-4xl">{{ i.product.emoji }}</span>
+    <div class="flex-1"><a href="{{ i.product.get_absolute_url }}" class="font-semibold">{{ i.product.name }}</a>
+      <p class="text-sm text-gray-500">₹{{ i.product.price }} / {{ i.product.unit }}</p></div>
+    <form method="post" action="{% url 'store:cart_update' i.product.id %}" class="flex items-center gap-2">
+      {% csrf_token %}
+      <input type="number" name="quantity" value="{{ i.quantity }}" min="0" max="{{ i.product.stock }}" class="w-16 rounded border px-2 py-1">
+      <button class="text-sm text-green-700 underline">Update</button>
+    </form>
+    <span class="w-24 text-right font-semibold">₹{{ i.subtotal }}</span>
+  </div>
+  {% endfor %}
+  <div class="p-4 flex justify-between text-lg font-bold"><span>Total</span><span>₹{{ total }}</span></div>
+</div>
+<a href="{% url 'store:checkout' %}" class="inline-block mt-4 bg-green-600 hover:bg-green-700 text-white rounded-lg px-6 py-3">Proceed to checkout</a>
+{% else %}<p>Your cart is empty. <a class="text-green-700 underline" href="{% url 'store:home' %}">Start shopping</a></p>{% endif %}
+{% endblock %}

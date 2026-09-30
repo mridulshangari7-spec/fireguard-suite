@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+{% block title %}Login{% endblock %}
+{% block content %}
+<form method="post" class="max-w-sm mx-auto bg-white rounded-xl p-6 space-y-4">
+  <h1 class="text-xl font-bold">Login</h1>{% csrf_token %}
+  {% for f in form %}<div><label class="block text-sm mb-1">{{ f.label }}</label>{{ f }}</div>{% endfor %}
+  {{ form.non_field_errors }}
+  <button class="bg-green-600 text-white rounded-lg px-5 py-2">Login</button>
+</form>
+<script>document.querySelectorAll('form input').forEach(i=>{if(i.type!=='hidden')i.className='w-full rounded-lg border border-gray-300 px-3 py-2'})</script>
+{% endblock %}
