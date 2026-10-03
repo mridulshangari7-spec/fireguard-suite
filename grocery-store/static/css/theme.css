@@ -116,3 +116,9 @@ img.photo { object-fit: cover !important; }
 .cat-tile img.photo { width: 7.5rem; height: 7.5rem; border-radius: 50%; border: 4px solid rgba(255,255,255,.85); right: -.2rem; bottom: -.2rem; filter: none; }
 .cat-tile:hover img.photo { transform: scale(1.12) rotate(-4deg); }
 .detail-photo img.photo { border-radius: 1.75rem; filter: none; box-shadow: 0 30px 50px -25px rgba(0,0,0,.5); }
+
+/* transparent cut-outs: floating product on a soft tile (quick-commerce look) */
+.pcard-art img.cutout { width: 82%; height: 82%; object-fit: contain; filter: drop-shadow(0 .8rem .6rem rgba(0,0,0,.22)); }
+.pcard:hover .pcard-art img.cutout { transform: scale(1.1) translateY(-4px); }
+.cat-tile img.cutout { width: 7.5rem; height: 7.5rem; object-fit: contain; }
+.detail-photo img.cutout { object-fit: contain; filter: drop-shadow(0 2rem 1.5rem rgba(0,0,0,.3)); }

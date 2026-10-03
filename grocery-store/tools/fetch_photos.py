@@ -11,9 +11,10 @@ Run on a computer with internet, from the grocery-store folder:
 What it does
   * searches Commons for each product, keeping only photos licensed CC0 / public domain / CC BY / CC BY-SA
     (no "NC"/"ND"), skipping anything categorised as AI-generated;
-  * saves a 800x800 JPEG to static/img/products/<slug>.jpg (the site shows it automatically);
-  * for apple/broccoli/bread/milk also saves a background-removed PNG for the home hero
-    (static/img/hero/photo_<name>.png) when the photo has a plain white background;
+  * tries up to 6 photos per product and prefers one with a plain white background, removes that background and saves a
+    transparent PNG cut-out to static/img/products/<slug>.png (the "quick-commerce" look the site shows on a soft tile);
+    if none has a clean background it saves a square JPEG instead (<slug>.jpg);
+  * for apple/broccoli/bread/milk the cut-out is also used for the home hero (static/img/hero/photo_<name>.png);
   * writes static/img/products/credits.json, which feeds the site's "Photo credits" page (required by CC BY).
 Always look at the results; delete any photo you don't like and re-run, or drop in your own <slug>.jpg.
 """
@@ -200,7 +201,7 @@ def main():
         if args.slugs and slug not in args.slugs:
             continue
         target = PRODUCTS_DIR / f'{slug}.jpg'
-        if target.exists() and not (args.force or args.pick or args.list):
+        if (target.exists() or target.with_suffix('.png').exists()) and not (args.force or args.pick or args.list):
             print(f'= {slug}: already has a photo (use --force to replace)')
             continue
         pool = ranked(slug, queries)
@@ -209,30 +210,42 @@ def main():
             for n, c in enumerate(pool[:10], 1):
                 print(f'  {n}. {c["title"]}  [{c["license"]}]\n     {c["url"]}')
             continue
-        picked = None
-        if pool:
-            n = (args.pick or 1) - 1
-            picked = pool[n] if n < len(pool) else None
+        if not pool:
+            print(f'x {slug}: nothing suitable found - add static/img/products/{slug}.png (transparent) or .jpg yourself')
+            missing.append(slug)
+            continue
+        # Store look: prefer a photo whose plain white background can be removed (transparent PNG cut-out).
+        order = [pool[args.pick - 1]] if args.pick and args.pick <= len(pool) else pool[:6]
+        picked = cut = fallback = None
+        for cand in order:
+            try:
+                img = download(cand['thumb'])
+            except Exception as e:
+                print(f'  ! {slug}: download failed ({e})')
+                continue
+            time.sleep(.4)
+            fallback = fallback or (cand, img)
+            cut = cutout(img)
+            if cut:
+                picked = cand
+                break
         if not picked:
-            print(f'x {slug}: nothing suitable found - add static/img/products/{slug}.jpg yourself')
-            missing.append(slug)
-            continue
-        try:
-            img = download(picked['thumb'])
-            square(img).save(target, 'JPEG', quality=86)
+            if not fallback:
+                missing.append(slug)
+                continue
+            picked, img = fallback
+            print(f'  - {slug}: no photo with a clean white background found, using a normal photo')
+        for old in (target, PRODUCTS_DIR / f'{slug}.png'):
+            old.unlink(missing_ok=True)
+        if cut:
+            cut.thumbnail((700, 700))
+            cut.save(PRODUCTS_DIR / f'{slug}.png')
             if slug in HERO:
-                cut = cutout(img)
-                if cut:
-                    cut.save(HERO_DIR / f'photo_{HERO[slug]}.png')
-                    print(f'  + hero cut-out saved for {slug}')
-                else:
-                    print(f'  - {slug}: background is not plain white, hero keeps the 3D model')
-        except Exception as e:
-            print(f'x {slug}: download failed ({e})')
-            missing.append(slug)
-            continue
+                cut.save(HERO_DIR / f'photo_{HERO[slug]}.png')
+        else:
+            square(img).save(target, 'JPEG', quality=86)
         credits[slug] = {'slug': slug, 'name': name, **{k: picked[k] for k in ('title', 'author', 'license', 'url')}}
-        print(f'✓ {slug}: {picked["title"]} ({picked["license"]})')
+        print(f'✓ {slug}: {picked["title"]} ({picked["license"]}){" [cut-out]" if cut else ""}')
         time.sleep(.6)
     credits_path.write_text(json.dumps(sorted(credits.values(), key=lambda c: c['name']), indent=2, ensure_ascii=False), encoding='utf-8')
     print('\nDone.', f'Missing: {", ".join(missing)}' if missing else 'All products have photos.')

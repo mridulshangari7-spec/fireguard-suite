@@ -55,13 +55,20 @@ class PhotoTests(TestCase):
         p = Product.objects.create(category=cat, name='Zucchini Test', price=10, stock=1, emoji='🥒')
         html = self.client.get(reverse('store:shop')).content.decode()
         self.assertNotIn('products/zucchini-test.jpg', html)          # no photo yet: falls back to artwork
-        f = Path(settings.STATICFILES_DIRS[0]) / 'img' / 'products' / 'zucchini-test.jpg'
-        f.write_bytes(b'\xff\xd8\xff')
+        folder = Path(settings.STATICFILES_DIRS[0]) / 'img' / 'products'
+        folder.mkdir(parents=True, exist_ok=True)
+        jpg, png = folder / 'zucchini-test.jpg', folder / 'zucchini-test.png'
+        jpg.write_bytes(b'\xff\xd8\xff')
         try:
             self.assertIn('products/zucchini-test.jpg', self.client.get(reverse('store:shop')).content.decode())
-            self.assertIn('products/zucchini-test.jpg', self.client.get(p.get_absolute_url()).content.decode())
+            png.write_bytes(b'\x89PNG')                     # a cut-out wins over the plain photo
+            page = self.client.get(p.get_absolute_url()).content.decode()
+            self.assertIn('products/zucchini-test.png', page)
+            self.assertIn('cutout', page)
+            self.assertNotIn('products/zucchini-test.jpg', page)
         finally:
-            f.unlink()
+            jpg.unlink(missing_ok=True)
+            png.unlink(missing_ok=True)
 
     def test_credits_page(self):
         self.assertEqual(self.client.get(reverse('store:credits')).status_code, 200)

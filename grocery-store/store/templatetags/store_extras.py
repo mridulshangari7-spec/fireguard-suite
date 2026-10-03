@@ -16,9 +16,12 @@ def _emoji_url(emoji):
 
 
 def photo_url(slug):
-    """Real photo for a product slug, if one was added to static/img/products/ (not cached: files may be added later)."""
-    path = f'img/products/{slug}.jpg'
-    return static(path) if finders.find(path) else ''
+    """(url, kind) of a real photo in static/img/products/: transparent cut-out PNG first, else JPEG. Not cached (files may be added later)."""
+    for ext, kind in (('png', 'cutout'), ('jpg', 'photo')):
+        path = f'img/products/{slug}.{ext}'
+        if finders.find(path):
+            return static(path), kind
+    return '', ''
 
 
 @register.filter
@@ -31,16 +34,16 @@ def art(obj, css=''):
     """Sharp product/category artwork: uploaded image, else Twemoji SVG, else plain emoji text."""
     if getattr(obj, 'image', None):
         return format_html('<img src="{}" alt="" class="{}" draggable="false">', obj.image.url, css)
-    photo = ''
+    photo, kind = '', ''
     if hasattr(obj, 'price'):                        # Product
-        photo = photo_url(obj.slug)
+        photo, kind = photo_url(obj.slug)
     elif hasattr(obj, 'products'):                   # Category: use a photo of one of its products
         for p in obj.products.filter(is_active=True).order_by('name')[:12]:
-            photo = photo_url(p.slug)
+            photo, kind = photo_url(p.slug)
             if photo:
                 break
     if photo:
-        return format_html('<img src="{}" alt="{}" class="{} photo" loading="lazy" draggable="false">', photo, getattr(obj, 'name', ''), css)
+        return format_html('<img src="{}" alt="{}" class="{} {}" loading="lazy" draggable="false">', photo, getattr(obj, 'name', ''), css, kind)
     url = _emoji_url(obj.emoji)
     if url:
         return format_html('<img src="{}" alt="" class="{}" draggable="false">', url, css)
