@@ -18,9 +18,9 @@
   <div class="site-grain"></div>
 
   <header class="site-header">
-    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
       <a href="{% url 'store:home' %}" class="brand"><img src="{% static 'img/emoji/1f966.svg' %}" alt="">FreshMart</a>
-      <nav class="hidden lg:flex items-center gap-6 flex-1">
+      <nav class="hidden xl:flex items-center gap-6 flex-1">
         <a href="{% url 'store:shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' and not request.GET.category %}active{% endif %}">Shop</a>
         {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link {% if request.GET.category == c.slug %}active{% endif %}">{{ c.name }}</a>{% endfor %}
       </nav>
@@ -48,7 +48,7 @@
           <button class="btn-plus btn" style="width:2rem;height:2rem;font-size:.9rem" aria-label="Search">→</button>
         </form>
       </div>
-      <div class="w-full lg:hidden flex gap-5 overflow-x-auto pb-1 -mb-1">
+      <div class="w-full xl:hidden flex gap-5 overflow-x-auto pb-1 -mb-1">
         <a href="{% url 'store:shop' %}" class="nav-link">Shop</a>
         {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link">{{ c.name }}</a>{% endfor %}
       </div>
@@ -59,12 +59,12 @@
 
   <div class="hero-wrap">{% block hero %}{% endblock %}</div>
 
-  <main class="max-w-6xl mx-auto w-full px-4 py-8 sm:py-12 flex-1">{% block content %}{% endblock %}</main>
+  <main class="max-w-7xl mx-auto w-full px-4 py-8 sm:py-12 flex-1">{% block content %}{% endblock %}</main>
 
   <div id="toast" class="toast" role="status"></div>
 
   <footer class="site-footer">
-    <div class="max-w-6xl mx-auto px-4">
+    <div class="max-w-7xl mx-auto px-4">
       <div class="grid gap-8 sm:grid-cols-3 border-t-2 border-white/60 pt-8 text-sm">
         <div><p class="display text-3xl mb-2">Fresh, fast, local.</p><p class="opacity-90 max-w-xs">Groceries picked this morning and delivered to your door.</p></div>
         <div><p class="eyebrow mb-3">Shop</p><ul class="space-y-1 font-semibold">

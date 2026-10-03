@@ -14,7 +14,7 @@
     <h2 class="page-title" style="font-size: clamp(2.5rem, 7vw, 5rem)">Shop by aisle</h2>
     <a href="{% url 'store:shop' %}" class="btn btn-ghost btn-sm hidden sm:inline-flex">All products →</a>
   </div>
-  <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
     {% for c in categories %}
     <a href="{% url 'store:shop' %}?category={{ c.slug }}" class="cat-tile" style="background: {{ c.color }}; filter: saturate(1.05)" data-reveal>
       <span class="display">{{ c.name }}</span>

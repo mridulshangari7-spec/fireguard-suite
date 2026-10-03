@@ -53,13 +53,43 @@ PRODUCTS = {
     'croissant': ('Croissant', ['croissant white background', 'croissant isolated']),
     'cookies': ('Cookies', ['cookies white background', 'chocolate chip cookies']),
     'milk': ('Milk', ['glass of milk white background', 'milk bottle white background']),
-    'cheese': ('Cheese', ['cheese white background', 'block of cheese isolated']),
+    'cheese': ('Cheese', ['cheddar cheese block white background', 'cheese wedge white background', 'sliced cheese isolated', 'cheese white background']),
     'eggs': ('Eggs', ['eggs white background', 'chicken eggs isolated']),
     'butter': ('Butter', ['butter white background', 'block of butter']),
-    'basmati-rice': ('Basmati rice', ['basmati rice', 'rice in bowl white background']),
+    'basmati-rice': ('Basmati rice', ['basmati rice pile white background', 'white rice grains white background', 'uncooked rice isolated', 'basmati rice']),
     'olive-oil': ('Olive oil', ['olive oil bottle white background', 'olive oil']),
     'honey': ('Honey', ['jar of honey white background', 'honey jar isolated']),
     'coffee': ('Coffee', ['coffee beans white background', 'coffee beans']),
+    'mango': ('Mango', ['mango white background', 'mango fruit isolated']),
+    'watermelon': ('Watermelon', ['watermelon white background', 'watermelon slice isolated']),
+    'pineapple': ('Pineapple', ['pineapple white background', 'pineapple isolated']),
+    'lemon': ('Lemon', ['lemon white background', 'lemons isolated']),
+    'kiwi': ('Kiwi', ['kiwi fruit white background', 'kiwifruit isolated']),
+    'peach': ('Peach', ['peach white background', 'peaches isolated']),
+    'cherries': ('Cherries', ['cherries white background', 'cherry isolated']),
+    'avocado': ('Avocado', ['avocado white background', 'avocado isolated']),
+    'spinach': ('Spinach', ['spinach leaves white background', 'spinach isolated']),
+    'capsicum': ('Capsicum', ['bell pepper white background', 'capsicum isolated']),
+    'cucumber': ('Cucumber', ['cucumber white background', 'cucumber isolated']),
+    'garlic': ('Garlic', ['garlic white background', 'garlic bulb isolated']),
+    'mushroom': ('Mushroom', ['mushrooms white background', 'button mushroom isolated']),
+    'brinjal': ('Brinjal', ['eggplant white background', 'aubergine isolated']),
+    'green-chilli': ('Green chilli', ['green chilli white background', 'green chili pepper isolated']),
+    'chocolate-cake': ('Chocolate cake', ['chocolate cake white background', 'chocolate cake slice isolated']),
+    'cupcake': ('Cupcake', ['cupcake white background', 'cupcake isolated']),
+    'ice-cream': ('Ice cream', ['ice cream cone white background', 'ice cream scoop isolated']),
+    'paneer': ('Paneer', ['paneer white background', 'paneer cubes', 'cottage cheese cubes']),
+    'salt': ('Salt', ['salt white background', 'sea salt isolated']),
+    'noodles': ('Noodles', ['instant noodles white background', 'noodles isolated']),
+    'spaghetti': ('Spaghetti', ['spaghetti pasta white background', 'dry spaghetti isolated']),
+    'orange-juice': ('Orange juice', ['glass of orange juice white background', 'orange juice isolated']),
+    'cold-drink': ('Cold drink', ['soft drink glass ice white background', 'cola glass isolated']),
+    'green-tea': ('Green tea', ['cup of green tea white background', 'green tea isolated']),
+    'coconut-water': ('Coconut water', ['coconut white background', 'coconut isolated']),
+    'chocolate': ('Chocolate', ['chocolate bar white background', 'chocolate pieces isolated']),
+    'candy': ('Candy', ['candy white background', 'hard candy isolated']),
+    'popcorn': ('Popcorn', ['popcorn white background', 'popcorn isolated']),
+    'peanuts': ('Peanuts', ['peanuts white background', 'peanuts isolated']),
 }
 # A photo's file name must contain one of these words for its product ...
 REQUIRE = {
@@ -68,12 +98,21 @@ REQUIRE = {
     'onion': ['onion'], 'corn': ['corn', 'maize'], 'bread': ['bread', 'loaf'], 'croissant': ['croissant'],
     'cookies': ['cookie', 'biscuit'], 'milk': ['milk'], 'cheese': ['cheese'], 'eggs': ['egg'], 'butter': ['butter'],
     'basmati-rice': ['rice', 'basmati'], 'olive-oil': ['olive', 'oliwa', 'oliva', 'olio', 'aceite', 'huile'], 'honey': ['honey'], 'coffee': ['coffee'],
+    'mango': ['mango'], 'watermelon': ['watermelon'], 'pineapple': ['pineapple'], 'lemon': ['lemon'], 'kiwi': ['kiwi'],
+    'peach': ['peach'], 'cherries': ['cherr'], 'avocado': ['avocado'], 'spinach': ['spinach'], 'capsicum': ['capsicum', 'pepper'],
+    'cucumber': ['cucumber'], 'garlic': ['garlic'], 'mushroom': ['mushroom'], 'brinjal': ['eggplant', 'aubergine', 'brinjal'],
+    'green-chilli': ['chilli', 'chili', 'pepper'], 'chocolate-cake': ['cake'], 'cupcake': ['cupcake'], 'ice-cream': ['ice cream', 'icecream'],
+    'paneer': ['paneer', 'cottage'], 'salt': ['salt'], 'noodles': ['noodle', 'ramen'], 'spaghetti': ['spaghetti', 'pasta'],
+    'orange-juice': ['juice'], 'cold-drink': ['cola', 'soda', 'drink', 'ice'], 'green-tea': ['tea'], 'coconut-water': ['coconut'],
+    'chocolate': ['chocolate'], 'candy': ['candy', 'candies', 'sweet'], 'popcorn': ['popcorn'], 'peanuts': ['peanut'],
 }
 # ... and must NOT contain these (busy scenes, people, other foods, old/historic pictures).
 AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy', 'people', 'man', 'cow', 'farm', 'market',
          'shop', 'bottles', 'alcohol', 'wine', 'beer', 'bowl', 'plate', 'table', 'soup', 'sauce', 'cake', 'pie', 'recipe',
          'tree', 'flower', 'drawing', 'painting', 'illustration', 'diagram', 'map', 'historic', 'museum', 'mead', 'brewing',
          'grinding', 'slnsw', 'easter', 'dish', 'salad', 'pizza', 'burger', 'cheese', 'bread', 'egg', 'toast', 'butter', 'honey', 'milk']
+AVOID_FOR = {'cheese': ['goat', 'thymus', 'thyme', 'cheeseburger'], 'basmati-rice': ['grano', 'integral', 'brown', 'macro', 'field', 'paddy', 'plant'],
+             'cherries': ['blossom'], 'cold-drink': ['bottle']}
 NICE = ('white', 'isolated', 'cutout', 'background')    # plain-background shots are preferred (and can become hero cut-outs)
 HERO = {'apple': 'apple', 'broccoli': 'broccoli', 'bread': 'bread', 'milk': 'milk'}   # slug -> hero model name
 AI_WORDS = ('ai-generated', 'ai generated', 'stable diffusion', 'midjourney', 'dall-e', 'dall·e', 'artificial intelligence art')
@@ -127,7 +166,7 @@ def title_ok(slug, title):
         return False
     words = set(re.findall(r'[a-z0-9]+', t))
     words |= {w[:-1] for w in words if w.endswith('s')}          # "eggs" also counts as "egg"
-    return not any(w in words for w in AVOID if not any(w in n for n in need))
+    return not any(w in words for w in AVOID if not any(w in n for n in need)) and not any(w in words for w in AVOID_FOR.get(slug, []))
 
 
 def ranked(slug, queries, log=print):

@@ -72,3 +72,18 @@ class PhotoTests(TestCase):
 
     def test_credits_page(self):
         self.assertEqual(self.client.get(reverse('store:credits')).status_code, 200)
+
+
+class SeedTests(TestCase):
+    def test_seed_data_complete(self):
+        from django.core.management import call_command
+
+        from .templatetags.store_extras import emoji_src
+
+        call_command('seed')
+        self.assertGreaterEqual(Product.objects.count(), 50)
+        self.assertGreaterEqual(Category.objects.count(), 7)
+        for p in Product.objects.all():
+            self.assertTrue(emoji_src(p.emoji), f'no artwork file for {p.name} {p.emoji}')
+        call_command('seed')                                   # safe to re-run
+        self.assertEqual(Product.objects.filter(name='Cheese').count(), 1)
