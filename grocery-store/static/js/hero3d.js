@@ -113,6 +113,7 @@ export function mount3D(items, names) {
 
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   const entries = items.map((el, i) => {
+    if (!names[i]) return null;                      // real photo: keep the <img>
     const canvas = document.createElement('canvas');
     el.querySelector('.hero-tilt').appendChild(canvas);
     const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
@@ -129,7 +130,8 @@ export function mount3D(items, names) {
     scene.add(pivot);
     el.classList.add('has-3d');
     return { el, renderer, scene, camera, pivot, phase: i * 1.7, w: 0 };
-  });
+  }).filter(Boolean);
+  if (!entries.length) return false;
 
   (function loop(now) {
     requestAnimationFrame(loop);

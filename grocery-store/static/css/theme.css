@@ -108,3 +108,11 @@ a { color: inherit; text-decoration: none; }
   [data-reveal] { opacity: 1; transform: none; }
 }
 @media (max-width: 639px) { .search, .search:focus-within { width: 100%; } .site-footer .wordmark { font-size: 22vw; } }
+
+/* ---------- real photos ---------- */
+img.photo { object-fit: cover !important; }
+.pcard-art img.photo { width: 100%; height: 100%; filter: none; }
+.pcard:hover .pcard-art img.photo { transform: scale(1.08); }
+.cat-tile img.photo { width: 7.5rem; height: 7.5rem; border-radius: 50%; border: 4px solid rgba(255,255,255,.85); right: -.2rem; bottom: -.2rem; filter: none; }
+.cat-tile:hover img.photo { transform: scale(1.12) rotate(-4deg); }
+.detail-photo img.photo { border-radius: 1.75rem; filter: none; box-shadow: 0 30px 50px -25px rgba(0,0,0,.5); }

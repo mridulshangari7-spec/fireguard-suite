@@ -53,5 +53,5 @@ import { mount3D } from './hero3d.js';
   window.addEventListener('resize', () => { isMobile = window.innerWidth < 640; render(); });
 
   render();
-  try { mount3D(items, slides.map((x) => x.model)); } catch (err) { console.warn('3D disabled, using flat images', err); }
+  try { mount3D(items, slides.map((x) => (x.real ? null : x.model))); } catch (err) { console.warn('3D disabled, using flat images', err); }
 })();

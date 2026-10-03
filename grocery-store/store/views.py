@@ -6,6 +6,9 @@ from django.db.models import F, Q
 from django.urls import reverse
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+import json
+
+from django.contrib.staticfiles import finders
 from django.templatetags.static import static
 from django.views.decorators.http import require_POST
 
@@ -33,10 +36,26 @@ FEATURES = [
 ]
 
 
+def hero_slides():
+    """HERO_SLIDES, using a real cut-out photo (static/img/hero/photo_<model>.png) when one exists."""
+    out = []
+    for s in HERO_SLIDES:
+        path = f"img/hero/photo_{s['model']}.png"
+        real = bool(finders.find(path))
+        out.append({**s, 'real': real, 'image': static(path) if real else s['image']})
+    return out
+
+
+def credits(request):
+    path = finders.find('img/products/credits.json')
+    items = json.load(open(path, encoding='utf-8')) if path else []
+    return render(request, 'store/credits.html', {'items': items})
+
+
 def home(request):
     featured = Product.objects.filter(is_active=True, stock__gt=0).select_related('category').order_by('?')[:8]
     return render(request, 'store/home.html', {
-        'hero_slides': HERO_SLIDES, 'categories': Category.objects.all(), 'featured': featured, 'features': FEATURES})
+        'hero_slides': hero_slides(), 'categories': Category.objects.all(), 'featured': featured, 'features': FEATURES})
 
 
 SORTS = {'name': ('name', 'A – Z'), 'price_asc': ('price', 'Price: low to high'), 'price_desc': ('-price', 'Price: high to low')}

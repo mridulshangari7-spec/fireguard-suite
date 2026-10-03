@@ -36,3 +36,12 @@ After pulling updates run `python manage.py migrate` and `python manage.py seed`
 
 ## Hosting
 See `DEPLOY.md` for free hosting on PythonAnywhere.
+
+## Real product photos
+The site shows a real photo for a product when `static/img/products/<slug>.jpg` exists (artwork otherwise);
+uploading an image in `/admin/` also works locally. To download free-licensed photos from Wikimedia Commons
+(with credits shown at `/credits/`), run on a computer with internet:
+```bash
+python tools/fetch_photos.py
+```
+then commit the new files in `static/img/` and push, so the hosted site redeploys with them.

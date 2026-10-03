@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Photo credits{% endblock %}
+{% block accent %}#6BBF7A{% endblock %}
+{% block content %}
+<p class="eyebrow" data-reveal>Thank you</p>
+<h1 class="page-title mt-2 mb-8" data-reveal>Photo credits</h1>
+<div class="panel p-7 sm:p-10" data-reveal>
+  {% if items %}
+  <ul class="divide-y divide-gray-100">
+    {% for c in items %}
+    <li class="py-3 text-sm"><b>{{ c.name }}</b> — “{{ c.title }}” by {{ c.author }},
+      <a class="underline" href="{{ c.url }}" target="_blank" rel="noopener">{{ c.license }}</a></li>
+    {% endfor %}
+  </ul>
+  {% else %}<p style="color: var(--muted)">No photo credits yet.</p>{% endif %}
+</div>
+{% endblock %}

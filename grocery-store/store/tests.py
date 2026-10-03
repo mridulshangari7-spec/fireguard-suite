@@ -43,3 +43,25 @@ class PageRenderTests(TestCase):
     def test_signup_then_orders_page(self):
         self.client.post(reverse('store:signup'), {'username': 'sam', 'password1': 'S3cure-pass-99', 'password2': 'S3cure-pass-99'})
         self.assertContains(self.client.get(reverse('store:orders')), 'No orders yet')
+
+
+class PhotoTests(TestCase):
+    def test_product_photo_used_when_file_exists(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        cat = Category.objects.create(name='Veg', color='#6BBF7A', emoji='🥦')
+        p = Product.objects.create(category=cat, name='Zucchini Test', price=10, stock=1, emoji='🥒')
+        html = self.client.get(reverse('store:shop')).content.decode()
+        self.assertNotIn('products/zucchini-test.jpg', html)          # no photo yet: falls back to artwork
+        f = Path(settings.STATICFILES_DIRS[0]) / 'img' / 'products' / 'zucchini-test.jpg'
+        f.write_bytes(b'\xff\xd8\xff')
+        try:
+            self.assertIn('products/zucchini-test.jpg', self.client.get(reverse('store:shop')).content.decode())
+            self.assertIn('products/zucchini-test.jpg', self.client.get(p.get_absolute_url()).content.decode())
+        finally:
+            f.unlink()
+
+    def test_credits_page(self):
+        self.assertEqual(self.client.get(reverse('store:credits')).status_code, 200)

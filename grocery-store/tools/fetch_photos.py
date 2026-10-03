@@ -1,0 +1,199 @@
+#!/usr/bin/env python3
+"""Download REAL, freely licensed product photos from Wikimedia Commons.
+
+Run on a computer with internet, from the grocery-store folder:
+    python tools/fetch_photos.py            # fetch photos for every product that has none yet
+    python tools/fetch_photos.py --force    # re-download everything
+    python tools/fetch_photos.py apple milk # only these products
+
+What it does
+  * searches Commons for each product, keeping only photos licensed CC0 / public domain / CC BY / CC BY-SA
+    (no "NC"/"ND"), skipping anything categorised as AI-generated;
+  * saves a 800x800 JPEG to static/img/products/<slug>.jpg (the site shows it automatically);
+  * for apple/broccoli/bread/milk also saves a background-removed PNG for the home hero
+    (static/img/hero/photo_<name>.png) when the photo has a plain white background;
+  * writes static/img/products/credits.json, which feeds the site's "Photo credits" page (required by CC BY).
+Always look at the results; delete any photo you don't like and re-run, or drop in your own <slug>.jpg.
+"""
+import argparse
+import io
+import json
+import re
+import sys
+import time
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+ROOT = Path(__file__).resolve().parent.parent
+PRODUCTS_DIR = ROOT / 'static' / 'img' / 'products'
+HERO_DIR = ROOT / 'static' / 'img' / 'hero'
+API = 'https://commons.wikimedia.org/w/api.php'
+UA = 'FreshMartCollegeProject/1.0 (student project; https://github.com/mridulshangari7-spec)'
+
+# slug -> (display name, search queries tried in order)
+PRODUCTS = {
+    'apple': ('Apple', ['red apple white background', 'apple fruit isolated']),
+    'banana': ('Banana', ['bananas white background', 'banana fruit isolated']),
+    'orange': ('Orange', ['orange fruit white background', 'oranges isolated']),
+    'grapes': ('Grapes', ['grapes white background', 'bunch of grapes isolated']),
+    'strawberry': ('Strawberry', ['strawberries white background', 'strawberry isolated']),
+    'tomato': ('Tomato', ['tomato white background', 'tomatoes isolated']),
+    'potato': ('Potato', ['potatoes white background', 'potato isolated']),
+    'carrot': ('Carrot', ['carrots white background', 'carrot isolated']),
+    'broccoli': ('Broccoli', ['broccoli white background', 'broccoli isolated']),
+    'onion': ('Onion', ['onions white background', 'onion isolated']),
+    'corn': ('Corn', ['sweet corn cob white background', 'corn on the cob isolated']),
+    'bread': ('Bread', ['loaf of bread white background', 'bread loaf isolated']),
+    'croissant': ('Croissant', ['croissant white background', 'croissant isolated']),
+    'cookies': ('Cookies', ['cookies white background', 'chocolate chip cookies']),
+    'milk': ('Milk', ['glass of milk white background', 'milk bottle white background']),
+    'cheese': ('Cheese', ['cheese white background', 'block of cheese isolated']),
+    'eggs': ('Eggs', ['eggs white background', 'chicken eggs isolated']),
+    'butter': ('Butter', ['butter white background', 'block of butter']),
+    'basmati-rice': ('Basmati rice', ['basmati rice', 'rice in bowl white background']),
+    'olive-oil': ('Olive oil', ['olive oil bottle white background', 'olive oil']),
+    'honey': ('Honey', ['jar of honey white background', 'honey jar isolated']),
+    'coffee': ('Coffee', ['coffee beans white background', 'coffee beans']),
+}
+HERO = {'apple': 'apple', 'broccoli': 'broccoli', 'bread': 'bread', 'milk': 'milk'}   # slug -> hero model name
+AI_WORDS = ('ai-generated', 'ai generated', 'stable diffusion', 'midjourney', 'dall-e', 'dall·e', 'artificial intelligence art')
+
+
+def api_get(params):
+    url = API + '?' + urllib.parse.urlencode({**params, 'format': 'json'})
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return json.load(r)
+
+
+def license_ok(name):
+    n = (name or '').strip().lower()
+    if re.search(r'\b(nc|nd)\b|-nc|-nd', n):
+        return False
+    return n.startswith(('cc0', 'public domain', 'pd')) or n.startswith('cc by')
+
+
+def strip_tags(html):
+    return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', html or '')).strip() or 'Unknown'
+
+
+def candidates(query):
+    data = api_get({
+        'action': 'query', 'generator': 'search', 'gsrsearch': query, 'gsrnamespace': 6, 'gsrlimit': 20,
+        'prop': 'imageinfo|categories', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 1000, 'cllimit': 'max'})
+    pages = sorted(data.get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 0))
+    out = []
+    for p in pages:
+        info = (p.get('imageinfo') or [{}])[0]
+        meta = info.get('extmetadata', {})
+        lic = meta.get('LicenseShortName', {}).get('value', '')
+        title = p.get('title', '')
+        cats = ' '.join(c.get('title', '') for c in p.get('categories', [])).lower()
+        blob = (title + ' ' + cats).lower()
+        if info.get('mime') != 'image/jpeg' or not license_ok(lic) or any(w in blob for w in AI_WORDS):
+            continue
+        if info.get('width', 0) < 700 or info.get('height', 0) < 500:
+            continue
+        out.append({'title': title.replace('File:', ''), 'thumb': info.get('thumburl') or info.get('url'),
+                    'license': lic, 'author': strip_tags(meta.get('Artist', {}).get('value')),
+                    'url': info.get('descriptionurl', '')})
+    return out
+
+
+def square(img, size=800):
+    img = img.convert('RGB')
+    w, h = img.size
+    s = min(w, h)
+    img = img.crop(((w - s) // 2, (h - s) // 2, (w + s) // 2, (h + s) // 2))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def cutout(img, max_side=900):
+    """Remove a plain white studio background by flood-filling from the border. Returns RGBA or None."""
+    img = img.convert('RGB')
+    img.thumbnail((max_side, max_side))
+    w, h = img.size
+    border = [img.getpixel((x, y)) for x in range(0, w, 4) for y in (0, h - 1)] + \
+             [img.getpixel((x, y)) for y in range(0, h, 4) for x in (0, w - 1)]
+    if sum(min(px) > 220 for px in border) / len(border) < .9:
+        return None                                  # background is not plain white
+    work = img.copy()
+    for seed in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1), (w // 2, 0), (w // 2, h - 1), (0, h // 2), (w - 1, h // 2)):
+        if min(work.getpixel(seed)) > 220:
+            ImageDraw.floodfill(work, seed, (255, 0, 255), thresh=38)
+    bg = ImageChops.difference(work, img).convert('L').point(lambda v: 255 if v else 0)
+    alpha = bg.point(lambda v: 255 - v).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(1.1))
+    out = img.copy()
+    out.putalpha(alpha)
+    box = alpha.point(lambda v: 255 if v > 24 else 0).getbbox()
+    if not box or (box[2] - box[0]) * (box[3] - box[1]) < .08 * w * h:
+        return None
+    pad = 12
+    return out.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, w), min(box[3] + pad, h)))
+
+
+def download(url):
+    req = urllib.request.Request(url, headers={'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return Image.open(io.BytesIO(r.read()))
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('slugs', nargs='*')
+    ap.add_argument('--force', action='store_true')
+    args = ap.parse_args()
+    PRODUCTS_DIR.mkdir(parents=True, exist_ok=True)
+    HERO_DIR.mkdir(parents=True, exist_ok=True)
+    credits_path = PRODUCTS_DIR / 'credits.json'
+    credits = {c['slug']: c for c in json.loads(credits_path.read_text(encoding='utf-8'))} if credits_path.exists() else {}
+    missing = []
+    for slug, (name, queries) in PRODUCTS.items():
+        if args.slugs and slug not in args.slugs:
+            continue
+        target = PRODUCTS_DIR / f'{slug}.jpg'
+        if target.exists() and not args.force:
+            print(f'= {slug}: already has a photo (use --force to replace)')
+            continue
+        picked = None
+        for q in queries:
+            try:
+                found = candidates(q)
+            except Exception as e:          # network hiccup: try the next query
+                print(f'  ! {slug}: search failed ({e})')
+                continue
+            time.sleep(.6)
+            if found:
+                picked = found[0]
+                break
+        if not picked:
+            print(f'x {slug}: nothing suitable found - add static/img/products/{slug}.jpg yourself')
+            missing.append(slug)
+            continue
+        try:
+            img = download(picked['thumb'])
+            square(img).save(target, 'JPEG', quality=86)
+            if slug in HERO:
+                cut = cutout(img)
+                if cut:
+                    cut.save(HERO_DIR / f'photo_{HERO[slug]}.png')
+                    print(f'  + hero cut-out saved for {slug}')
+                else:
+                    print(f'  - {slug}: background is not plain white, hero keeps the 3D model')
+        except Exception as e:
+            print(f'x {slug}: download failed ({e})')
+            missing.append(slug)
+            continue
+        credits[slug] = {'slug': slug, 'name': name, **{k: picked[k] for k in ('title', 'author', 'license', 'url')}}
+        print(f'✓ {slug}: {picked["title"]} ({picked["license"]})')
+        time.sleep(.6)
+    credits_path.write_text(json.dumps(sorted(credits.values(), key=lambda c: c['name']), indent=2, ensure_ascii=False), encoding='utf-8')
+    print('\nDone.', f'Missing: {", ".join(missing)}' if missing else 'All products have photos.')
+    return 1 if missing else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
