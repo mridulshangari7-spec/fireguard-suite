@@ -66,10 +66,10 @@ REQUIRE = {
     'strawberry': ['strawberr'], 'tomato': ['tomato'], 'potato': ['potato'], 'carrot': ['carrot'], 'broccoli': ['broccoli'],
     'onion': ['onion'], 'corn': ['corn', 'maize'], 'bread': ['bread', 'loaf'], 'croissant': ['croissant'],
     'cookies': ['cookie', 'biscuit'], 'milk': ['milk'], 'cheese': ['cheese'], 'eggs': ['egg'], 'butter': ['butter'],
-    'basmati-rice': ['rice', 'basmati'], 'olive-oil': ['olive'], 'honey': ['honey'], 'coffee': ['coffee'],
+    'basmati-rice': ['rice', 'basmati'], 'olive-oil': ['olive', 'oliwa', 'oliva', 'olio', 'aceite', 'huile'], 'honey': ['honey'], 'coffee': ['coffee'],
 }
 # ... and must NOT contain these (busy scenes, people, other foods, old/historic pictures).
-AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy', 'people', 'man ', 'cow', 'farm', 'market',
+AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy', 'people', 'man', 'cow', 'farm', 'market',
          'shop', 'bottles', 'alcohol', 'wine', 'beer', 'bowl', 'plate', 'table', 'soup', 'sauce', 'cake', 'pie', 'recipe',
          'tree', 'flower', 'drawing', 'painting', 'illustration', 'diagram', 'map', 'historic', 'museum', 'mead', 'brewing',
          'grinding', 'slnsw', 'easter', 'dish', 'salad', 'pizza', 'burger', 'cheese', 'bread', 'egg', 'toast', 'butter', 'honey', 'milk']
@@ -124,7 +124,9 @@ def title_ok(slug, title):
     need = REQUIRE.get(slug, [])
     if need and not any(w in t for w in need):
         return False
-    return not any(w in t for w in AVOID if not any(w in n for n in need))
+    words = set(re.findall(r'[a-z0-9]+', t))
+    words |= {w[:-1] for w in words if w.endswith('s')}          # "eggs" also counts as "egg"
+    return not any(w in words for w in AVOID if not any(w in n for n in need))
 
 
 def ranked(slug, queries, log=print):
