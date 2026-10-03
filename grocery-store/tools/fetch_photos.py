@@ -6,6 +6,7 @@ Run on a computer with internet, from the grocery-store folder:
     python tools/fetch_photos.py --force    # re-download everything
     python tools/fetch_photos.py apple milk # only these products
     python tools/fetch_photos.py --list milk    # show the choices for a product
+    python tools/fetch_photos.py --categories   # only the big category background photos for the home page
     python tools/fetch_photos.py --pick 3 milk  # use choice number 3
 
 What it does
@@ -114,6 +115,17 @@ AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy'
 AVOID_FOR = {'cheese': ['goat', 'thymus', 'thyme', 'cheeseburger'], 'basmati-rice': ['grano', 'integral', 'brown', 'macro', 'field', 'paddy', 'plant'],
              'cherries': ['blossom'], 'cold-drink': ['bottle']}
 NICE = ('white', 'isolated', 'cutout', 'background')    # plain-background shots are preferred (and can become hero cut-outs)
+# Big background photos for the home-page category panels -> static/img/categories/<slug>.jpg
+CATEGORIES = {
+    'fruits': ('Fruits', ['fresh fruits assortment', 'fruit basket', 'assorted fresh fruit']),
+    'vegetables': ('Vegetables', ['fresh vegetables assortment', 'vegetables basket', 'assorted fresh vegetables']),
+    'dairy': ('Dairy', ['milk bottles dairy products', 'cheese and milk', 'dairy products']),
+    'bakery': ('Bakery', ['fresh baked bread bakery', 'assorted breads', 'baked goods bakery']),
+    'pantry': ('Pantry', ['pantry jars grains', 'spices in jars', 'dry goods pantry shelf']),
+    'beverages': ('Beverages', ['fruit juice glasses', 'assorted fruit juices', 'smoothies glasses']),
+    'snacks': ('Snacks', ['snacks assortment', 'chocolate pieces', 'popcorn bowl']),
+}
+PEOPLE = ('person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children', 'portrait', 'logo', 'poster', 'menu')
 HERO = {'apple': 'apple', 'broccoli': 'broccoli', 'bread': 'bread', 'milk': 'milk'}   # slug -> hero model name
 AI_WORDS = ('ai-generated', 'ai generated', 'stable diffusion', 'midjourney', 'dall-e', 'dall·e', 'artificial intelligence art')
 
@@ -186,6 +198,24 @@ def ranked(slug, queries, log=print):
     return sorted(pool, key=lambda c: not any(w in c['title'].lower() for w in NICE))  # stable: keeps search order
 
 
+def category_pool(queries):
+    """Large, people-free, acceptably licensed photos for a category panel (best first)."""
+    pool, seen = [], set()
+    for q in queries:
+        try:
+            found = candidates(q)
+        except Exception as e:
+            print(f'  ! search failed ({e})')
+            continue
+        time.sleep(.6)
+        for c in found:
+            words = set(re.findall(r'[a-z0-9]+', c['title'].lower()))
+            if c['title'] not in seen and not any(w in words for w in PEOPLE):
+                seen.add(c['title'])
+                pool.append(c)
+    return pool
+
+
 def square(img, size=800):
     img = img.convert('RGB')
     w, h = img.size
@@ -228,6 +258,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('slugs', nargs='*')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--categories', action='store_true', help='only fetch the home-page category background photos')
+    ap.add_argument('--no-categories', action='store_true', help='skip the category background photos')
     ap.add_argument('--list', action='store_true', help='show the photo choices for the given products (no download)')
     ap.add_argument('--pick', type=int, help='use the Nth choice from --list for the given product (implies --force)')
     args = ap.parse_args()
@@ -236,7 +268,7 @@ def main():
     credits_path = PRODUCTS_DIR / 'credits.json'
     credits = {c['slug']: c for c in json.loads(credits_path.read_text(encoding='utf-8'))} if credits_path.exists() else {}
     missing = []
-    for slug, (name, queries) in PRODUCTS.items():
+    for slug, (name, queries) in ({} if args.categories else PRODUCTS).items():
         if args.slugs and slug not in args.slugs:
             continue
         target = PRODUCTS_DIR / f'{slug}.jpg'
@@ -286,6 +318,33 @@ def main():
         credits[slug] = {'slug': slug, 'name': name, **{k: picked[k] for k in ('title', 'author', 'license', 'url')}}
         print(f'✓ {slug}: {picked["title"]} ({picked["license"]}){" [cut-out]" if cut else ""}')
         time.sleep(.6)
+    if not (args.no_categories or args.list or (args.slugs and not args.categories)):
+        cat_dir = ROOT / 'static' / 'img' / 'categories'
+        cat_dir.mkdir(parents=True, exist_ok=True)
+        for slug, (name, queries) in CATEGORIES.items():
+            target = cat_dir / f'{slug}.jpg'
+            if target.exists() and not args.force:
+                print(f'= category {slug}: already has a photo')
+                continue
+            pool = [c for c in category_pool(queries)]
+            done = False
+            for cand in pool[:6]:
+                try:
+                    img = download(cand['thumb']).convert('RGB')
+                except Exception as e:
+                    print(f'  ! category {slug}: download failed ({e})')
+                    continue
+                if min(img.size) < 600:
+                    continue
+                img.thumbnail((1600, 1600))
+                img.save(target, 'JPEG', quality=82)
+                credits[f'category-{slug}'] = {'slug': f'category-{slug}', 'name': f'{name} (home page)', **{k: cand[k] for k in ('title', 'author', 'license', 'url')}}
+                print(f'✓ category {slug}: {cand["title"]} ({cand["license"]})')
+                done = True
+                break
+            if not done:
+                print(f'x category {slug}: nothing suitable - add static/img/categories/{slug}.jpg (or static/media/categories/{slug}.mp4) yourself')
+                missing.append(f'category-{slug}')
     credits_path.write_text(json.dumps(sorted(credits.values(), key=lambda c: c['name']), indent=2, ensure_ascii=False), encoding='utf-8')
     print('\nDone.', f'Missing: {", ".join(missing)}' if missing else 'All products have photos.')
     return 1 if missing else 0

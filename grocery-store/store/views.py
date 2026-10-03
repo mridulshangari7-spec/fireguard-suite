@@ -18,13 +18,13 @@ from .models import Category, Order, OrderItem, Product
 
 
 HERO_SLIDES = [
-    {'emoji': '🍎', 'model': 'apple', 'image': static('img/hero/apple.svg'), 'bg': '#F4845F', 'title': 'Fresh Fruits', 'href': '/shop/?category=fruits',
+    {'emoji': '🍎', 'model': 'apple', 'image': static('img/hero/apple.svg'), 'bg': '#EFE7E2', 'title': 'Fresh Fruits', 'href': '/shop/?category=fruits',
      'text': 'Juicy apples, bananas and oranges picked fresh every morning. Order now.'},
-    {'emoji': '🥦', 'model': 'broccoli', 'image': static('img/hero/broccoli.svg'), 'bg': '#6BBF7A', 'title': 'Farm Vegetables', 'href': '/shop/?category=vegetables',
+    {'emoji': '🥦', 'model': 'broccoli', 'image': static('img/hero/broccoli.svg'), 'bg': '#E5EBE3', 'title': 'Farm Vegetables', 'href': '/shop/?category=vegetables',
      'text': 'Crisp, green and full of flavour, straight from the farm. Order now.'},
-    {'emoji': '🍞', 'model': 'bread', 'image': static('img/hero/bread.svg'), 'bg': '#E882B4', 'title': 'Warm Bakery', 'href': '/shop/?category=bakery',
+    {'emoji': '🍞', 'model': 'bread', 'image': static('img/hero/bread.svg'), 'bg': '#EFE9DF', 'title': 'Warm Bakery', 'href': '/shop/?category=bakery',
      'text': 'Soft bread and buttery croissants, baked fresh every day. Order now.'},
-    {'emoji': '🥛', 'model': 'milk', 'image': static('img/hero/milk.svg'), 'bg': '#6EB5FF', 'title': 'Daily Dairy', 'href': '/shop/?category=dairy',
+    {'emoji': '🥛', 'model': 'milk', 'image': static('img/hero/milk.svg'), 'bg': '#E3E9F0', 'title': 'Daily Dairy', 'href': '/shop/?category=dairy',
      'text': 'Milk, cheese and eggs delivered cold and fresh to your door. Order now.'},
 ]
 
@@ -34,6 +34,9 @@ FEATURES = [
     ('img/emoji/1f331.svg', 'Always fresh', 'Produce is picked each morning and never sits in a warehouse.'),
     ('img/emoji/1f4b0.svg', 'Fair prices', 'Straight from the farm, so you pay for food, not middlemen.'),
 ]
+
+
+CATEGORY_ORDER = ['fruits', 'vegetables', 'dairy', 'bakery', 'pantry', 'beverages', 'snacks']
 
 
 def hero_slides():
@@ -54,8 +57,10 @@ def credits(request):
 
 def home(request):
     featured = Product.objects.filter(is_active=True, stock__gt=0).select_related('category').order_by('?')[:8]
+    order = {slug: n for n, slug in enumerate(CATEGORY_ORDER)}
+    cats = sorted(Category.objects.all(), key=lambda c: (order.get(c.slug, 99), c.name))
     return render(request, 'store/home.html', {
-        'hero_slides': hero_slides(), 'categories': Category.objects.all(), 'featured': featured, 'features': FEATURES})
+        'hero_slides': hero_slides(), 'big_categories': cats[:3], 'more_categories': cats[3:], 'featured': featured, 'features': FEATURES})
 
 
 SORTS = {'name': ('name', 'A – Z'), 'price_asc': ('price', 'Price: low to high'), 'price_desc': ('-price', 'Price: high to low')}

@@ -4,16 +4,16 @@
 {% block accent %}{% if category %}{{ category.color }}{% else %}#F4845F{% endif %}{% endblock %}
 {% block content %}
 <header class="mb-8">
-  <p class="eyebrow" data-reveal>{% if q %}Search results{% else %}Shop now{% endif %}</p>
+  <p class="eyebrow" data-reveal>{% if q %}search results{% else %}shop now{% endif %}</p>
   <h1 class="page-title mt-2" data-reveal>
     {% if q %}“{{ q }}”{% elif category %}{{ category.name }}{% else %}All products{% endif %}
   </h1>
-  <p class="text-white font-semibold mt-3" data-reveal>{{ products|length }} item{{ products|length|pluralize }}</p>
+  <p class="font-medium mt-3" style="color: var(--muted)" data-reveal>{{ products|length }} item{{ products|length|pluralize }}</p>
 </header>
 
 <div class="flex flex-wrap items-center gap-3 mb-8" data-reveal>
   <div class="flex gap-2 overflow-x-auto pb-1 w-full sm:w-auto sm:flex-1">
-    <a href="{% url 'store:shop' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="chip {% if not category %}active{% endif %}">All</a>
+    <a href="{% url 'store:shop' %}{% if q %}?q={{ q|urlencode }}{% endif %}" class="chip {% if not category %}active{% endif %}">all</a>
     {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip {% if category.pk == c.pk %}active{% endif %}">{{ c.name }}</a>{% endfor %}
   </div>
   <form method="get" class="flex items-center gap-2">

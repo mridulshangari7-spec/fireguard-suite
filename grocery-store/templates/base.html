@@ -8,48 +8,46 @@
   <link rel="icon" href="{% static 'img/emoji/1f6d2.svg' %}">
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="{% static 'css/theme.css' %}">
   <link rel="stylesheet" href="{% static 'css/hero.css' %}">
-  <script>try { var a = sessionStorage.getItem('accent'); if (a) document.documentElement.style.setProperty('--accent', a); } catch (e) {}</script>
 </head>
 <body class="page-enter" data-accent="{% block accent %}#F4845F{% endblock %}">
-  <div class="site-grain"></div>
 
   <header class="site-header">
     <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-3">
-      <a href="{% url 'store:home' %}" class="brand"><img src="{% static 'img/emoji/1f966.svg' %}" alt="">FreshMart</a>
+      <a href="{% url 'store:home' %}" class="brand">freshmart</a>
       <nav class="hidden xl:flex items-center gap-6 flex-1">
-        <a href="{% url 'store:shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' and not request.GET.category %}active{% endif %}">Shop</a>
+        <a href="{% url 'store:shop' %}" class="nav-link {% if request.resolver_match.url_name == 'shop' and not request.GET.category %}active{% endif %}">shop</a>
         {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link {% if request.GET.category == c.slug %}active{% endif %}">{{ c.name }}</a>{% endfor %}
       </nav>
       <div class="flex items-center gap-3 ml-auto text-sm">
         <div class="hidden sm:block">
           <form action="{% url 'store:shop' %}" class="search" role="search">
-            <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries" aria-label="Search">
+            <input name="q" value="{{ q|default:'' }}" placeholder="search groceries" aria-label="Search">
             <button class="btn-plus btn" style="width:2rem;height:2rem;font-size:.9rem" aria-label="Search">→</button>
           </form>
         </div>
         {% if user.is_authenticated %}
           <div class="hidden sm:flex items-center gap-4">
-            <a href="{% url 'store:orders' %}" class="nav-link">Orders</a>
-            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link">Logout</button></form>
+            <a href="{% url 'store:orders' %}" class="nav-link">orders</a>
+            <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="nav-link">logout</button></form>
           </div>
         {% else %}
-          <a href="{% url 'login' %}" class="nav-link">Login</a>
-          <div class="hidden sm:block"><a href="{% url 'store:signup' %}" class="btn btn-white btn-sm">Sign up</a></div>
+          <a href="{% url 'login' %}" class="nav-link">login</a>
+          <div class="hidden sm:block"><a href="{% url 'store:signup' %}" class="btn btn-dark btn-sm">sign up</a></div>
         {% endif %}
-        <a href="{% url 'store:cart' %}" id="cart-pill" class="cart-pill"><img src="{% static 'img/emoji/1f6d2.svg' %}" alt="Cart"><span id="cart-count">{{ cart_count }}</span></a>
+        <a href="{% url 'store:cart' %}" id="cart-pill" class="cart-pill"><img src="{% static 'img/emoji/1f6d2.svg' %}" alt="cart"><span id="cart-count">{{ cart_count }}</span></a>
       </div>
       <div class="w-full sm:hidden">
         <form action="{% url 'store:shop' %}" class="search" role="search">
-          <input name="q" value="{{ q|default:'' }}" placeholder="Search groceries" aria-label="Search">
+          <input name="q" value="{{ q|default:'' }}" placeholder="search groceries" aria-label="Search">
           <button class="btn-plus btn" style="width:2rem;height:2rem;font-size:.9rem" aria-label="Search">→</button>
         </form>
       </div>
       <div class="w-full xl:hidden flex gap-5 overflow-x-auto pb-1 -mb-1">
-        <a href="{% url 'store:shop' %}" class="nav-link">Shop</a>
+        <a href="{% url 'store:shop' %}" class="nav-link">shop</a>
         {% for c in nav_categories %}<a href="{% url 'store:shop' %}?category={{ c.slug }}" class="nav-link">{{ c.name }}</a>{% endfor %}
       </div>
     </div>
@@ -58,6 +56,7 @@
   {% for m in messages %}<div class="flash {{ m.tags }}">{{ m }}</div>{% endfor %}
 
   <div class="hero-wrap">{% block hero %}{% endblock %}</div>
+  <div class="after-hero">{% block after_hero %}{% endblock %}</div>
 
   <main class="max-w-7xl mx-auto w-full px-4 py-8 sm:py-12 flex-1">{% block content %}{% endblock %}</main>
 
@@ -65,18 +64,18 @@
 
   <footer class="site-footer">
     <div class="max-w-7xl mx-auto px-4">
-      <div class="grid gap-8 sm:grid-cols-3 border-t-2 border-white/60 pt-8 text-sm">
-        <div><p class="display text-3xl mb-2">Fresh, fast, local.</p><p class="opacity-90 max-w-xs">Groceries picked this morning and delivered to your door.</p></div>
-        <div><p class="eyebrow mb-3">Shop</p><ul class="space-y-1 font-semibold">
+      <div class="grid gap-8 sm:grid-cols-3 pt-2 text-sm">
+        <div><p class="display text-3xl mb-2">fresh, fast, local.</p><p class="max-w-xs" style="color: var(--muted)">Groceries picked this morning and delivered to your door.</p></div>
+        <div><p class="eyebrow mb-3">shop</p><ul class="space-y-1 font-semibold">
           {% for c in nav_categories %}<li><a class="hover:underline" href="{% url 'store:shop' %}?category={{ c.slug }}">{{ c.name }}</a></li>{% endfor %}</ul></div>
-        <div><p class="eyebrow mb-3">Account</p><ul class="space-y-1 font-semibold">
+        <div><p class="eyebrow mb-3">account</p><ul class="space-y-1 font-semibold">
           <li><a class="hover:underline" href="{% url 'store:cart' %}">Cart</a></li>
           <li><a class="hover:underline" href="{% url 'store:orders' %}">My orders</a></li>
           <li><a class="hover:underline" href="{% url 'login' %}">Login</a></li>
           <li><a class="hover:underline" href="{% url 'store:credits' %}">Photo credits</a></li></ul></div>
       </div>
-      <div class="wordmark mt-8 select-none">FreshMart</div>
-      <p class="text-xs opacity-80 pb-6 pt-2">© FreshMart · College project · Graphics: <a class="underline" href="https://github.com/twitter/twemoji">Twemoji</a> (CC-BY 4.0), <a class="underline" href="https://threejs.org">three.js</a> (MIT)</p>
+      <div class="wordmark mt-10 select-none">freshmart</div>
+      <p class="text-xs pb-6 pt-2" style="color: var(--muted)">© FreshMart · College project · Graphics: <a class="underline" href="https://github.com/twitter/twemoji">Twemoji</a> (CC-BY 4.0), <a class="underline" href="https://threejs.org">three.js</a> (MIT)</p>
     </div>
   </footer>
   <script src="{% static 'js/app.js' %}"></script>

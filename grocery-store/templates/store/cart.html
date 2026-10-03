@@ -12,7 +12,7 @@
     <div class="p-4 sm:p-5 flex items-center gap-4" data-reveal>
       <a href="{{ i.product.get_absolute_url }}" class="pcard-art shrink-0" style="--c: {{ i.product.category.color }}; width: 5.5rem; border-radius: 1rem">{% art i.product %}</a>
       <div class="flex-1 min-w-0">
-        <a href="{{ i.product.get_absolute_url }}" class="font-bold text-lg block truncate">{{ i.product.name }}</a>
+        <a href="{{ i.product.get_absolute_url }}" class="font-bold text-lg block truncate lc">{{ i.product.name }}</a>
         <p class="text-sm" style="color: var(--muted)">₹{{ i.product.price|floatformat:"-2" }} · {{ i.product.unit }}</p>
         <form method="post" action="{% url 'store:cart_update' i.product.id %}" class="mt-2 flex items-center gap-3">
           {% csrf_token %}

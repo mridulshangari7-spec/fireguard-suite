@@ -19,7 +19,7 @@
       {% for i in items %}
       <div class="flex items-center gap-3">
         <div class="pcard-art shrink-0" style="--c: {{ i.product.category.color }}; width: 3.2rem; border-radius: .8rem">{% art i.product %}</div>
-        <div class="flex-1 min-w-0"><p class="font-bold truncate">{{ i.product.name }}</p><p class="text-xs" style="color: var(--muted)">Qty {{ i.quantity }}</p></div>
+        <div class="flex-1 min-w-0"><p class="font-bold truncate lc">{{ i.product.name }}</p><p class="text-xs" style="color: var(--muted)">Qty {{ i.quantity }}</p></div>
         <span class="font-bold">₹{{ i.subtotal|floatformat:"-2" }}</span>
       </div>
       {% endfor %}

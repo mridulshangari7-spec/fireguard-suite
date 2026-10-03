@@ -87,3 +87,14 @@ class SeedTests(TestCase):
             self.assertTrue(emoji_src(p.emoji), f'no artwork file for {p.name} {p.emoji}')
         call_command('seed')                                   # safe to re-run
         self.assertEqual(Product.objects.filter(name='Cheese').count(), 1)
+
+
+class HomeCategoryPanelTests(TestCase):
+    def test_home_shows_a_panel_per_category(self):
+        from django.core.management import call_command
+        call_command('seed')
+        html = self.client.get(reverse('store:home')).content.decode()
+        self.assertEqual(html.count('class="cat-card'), Category.objects.count())
+        for text in ('shop fruits', 'shop vegetables', 'shop dairy', 'shop snacks'):
+            self.assertIn(text, html)
+        self.assertIn('cat-vertical', html)

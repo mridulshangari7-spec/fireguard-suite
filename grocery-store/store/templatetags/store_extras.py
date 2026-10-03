@@ -48,3 +48,13 @@ def art(obj, css=''):
     if url:
         return format_html('<img src="{}" alt="" class="{}" draggable="false">', url, css)
     return format_html('<span class="emoji-fallback {}">{}</span>', css, obj.emoji)
+
+
+@register.simple_tag
+def category_media(cat):
+    """Background media for a category panel: static/media/categories/<slug>.mp4, else static/img/categories/<slug>.jpg."""
+    out = {'video': '', 'photo': ''}
+    for key, path in (('video', f'media/categories/{cat.slug}.mp4'), ('photo', f'img/categories/{cat.slug}.jpg')):
+        if finders.find(path):
+            out[key] = static(path)
+    return out

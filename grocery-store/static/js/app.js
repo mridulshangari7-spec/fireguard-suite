@@ -4,13 +4,18 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const safe = (fn) => { try { return fn(); } catch (_) { return null; } };
 
-  // Page accent colour (the page background morphs from the previous page's colour).
-  window.setAccent = (c) => { root.style.setProperty('--accent', c); safe(() => sessionStorage.setItem('accent', c)); };
   const header = document.querySelector('.site-header');
   const setH = () => header && root.style.setProperty('--header-h', header.offsetHeight + 'px');
   setH(); addEventListener('resize', setH);
-  const target = document.body.dataset.accent;
-  if (target && !document.getElementById('hero')) requestAnimationFrame(() => requestAnimationFrame(() => window.setAccent(target)));
+
+  // One-shot reveal for big blocks (e.g. the category grid): threshold from data-threshold.
+  document.querySelectorAll('[data-inview]').forEach((el) => {
+    if (!('IntersectionObserver' in window) || reduce) return el.classList.add('is-visible');
+    const io = new IntersectionObserver(([en]) => { if (en.isIntersecting) { el.classList.add('is-visible'); io.disconnect(); } }, { threshold: +el.dataset.threshold || .15 });
+    io.observe(el);
+  });
+  // Muted background videos must be started from script on some browsers.
+  document.querySelectorAll('video[autoplay]').forEach((v) => { v.muted = true; v.play().catch(() => {}); });
 
   // Fade out before following internal links.
   document.addEventListener('click', (e) => {
@@ -90,7 +95,7 @@
 
   // Confetti on the order-complete page.
   if (document.querySelector('[data-confetti]') && !reduce) {
-    const colors = ['#F4845F', '#6BBF7A', '#E882B4', '#6EB5FF', '#F5B83D', '#ffffff'];
+    const colors = ['#111111', '#8a6f4e', '#d8c3a5', '#a3b18a', '#e5989b', '#bfc7d1'];
     for (let i = 0; i < 70; i++) {
       const c = document.createElement('i'); c.className = 'confetti';
       Object.assign(c.style, { left: Math.random() * 100 + 'vw', background: colors[i % colors.length], animationDuration: 2.5 + Math.random() * 2.5 + 's', animationDelay: Math.random() * 1.2 + 's', borderRadius: i % 3 ? '2px' : '50%' });

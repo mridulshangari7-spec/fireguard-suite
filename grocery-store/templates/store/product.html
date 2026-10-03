@@ -3,10 +3,10 @@
 {% block title %}{{ product.name }}{% endblock %}
 {% block accent %}{{ product.category.color }}{% endblock %}
 {% block content %}
-<a href="{% url 'store:shop' %}?category={{ product.category.slug }}" class="eyebrow inline-block mb-4 hover:underline">← {{ product.category.name }}</a>
+<a href="{% url 'store:shop' %}?category={{ product.category.slug }}" class="eyebrow inline-block mb-4 hover:underline">← {{ product.category.name|lower }}</a>
 <section class="grid md:grid-cols-2 gap-5 items-stretch" data-fly-scope>
-  <div class="relative rounded-[2rem] overflow-hidden min-h-[22rem] sm:min-h-[30rem] grid place-items-center" style="background: rgba(255,255,255,.18)" data-reveal>
-    <span class="display absolute inset-0 grid place-items-center text-white select-none pointer-events-none" style="font-size: clamp(3.5rem, 11vw, 8.5rem); text-align:center; line-height:.9; padding: 0 1rem; overflow-wrap: anywhere">{{ product.name }}</span>
+  <div class="relative rounded-[2rem] overflow-hidden min-h-[22rem] sm:min-h-[30rem] grid place-items-center" style="background: var(--soft)" data-reveal>
+    <span class="display absolute inset-0 grid place-items-center select-none pointer-events-none" style="color: #e8e6e1; font-size: clamp(3.5rem, 11vw, 8.5rem); text-align:center; line-height:.9; padding: 0 1rem; overflow-wrap: anywhere">{{ product.name }}</span>
     <div class="detail-photo relative w-3/5 aspect-square float" data-fly-src data-tilt style="filter: drop-shadow(0 2rem 1.5rem rgba(0,0,0,.3))">
       {% art product 'w-full h-full object-contain' %}
     </div>
@@ -26,7 +26,7 @@
           <input type="number" name="quantity" value="1" min="1" max="{{ product.stock }}" aria-label="Quantity">
           <button type="button" data-step="1" aria-label="More">+</button>
         </div>
-        <button class="btn btn-dark">Add to cart</button>
+        <button class="btn btn-dark btn-primary">add to cart</button>
         <span class="text-sm font-semibold" style="color: var(--muted)">{{ product.stock }} in stock</span>
       </form>
       {% else %}<p class="display text-3xl">Sold out</p>{% endif %}
@@ -36,7 +36,7 @@
 
 {% if related %}
 <section class="mt-16">
-  <h2 class="page-title mb-6" style="font-size: clamp(2.5rem, 6vw, 4.5rem)" data-reveal>You may also like</h2>
+  <h2 class="section-title mb-6" data-reveal>you may also like</h2>
   <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
     {% for p in related %}{% include 'store/_card.html' %}{% endfor %}
   </div>

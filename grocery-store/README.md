@@ -29,7 +29,11 @@ Files: `templates/store/_hero.html`, `static/js/hero.js` (carousel), `static/js/
 `static/css/hero.css`, `static/js/vendor/` (three.js, MIT). Slide data lives in `HERO_SLIDES` in `store/views.py`.
 If WebGL is unavailable the page falls back to flat Twemoji SVGs in `static/img/hero/` (CC-BY 4.0).
 
-## Design system
+## Design system (minimal editorial)
+White pages, soft grey tiles, lowercase Inter, photo-led category panels with vertical names and pill buttons.
+Category panel backgrounds: drop `static/media/categories/<slug>.mp4` (video) or `static/img/categories/<slug>.jpg` (photo);
+`python tools/fetch_photos.py --categories` downloads free photos. Without either, a colour gradient with product artwork is shown.
+
 `static/css/theme.css` (colours, buttons, panels, cards, motion) and `static/js/app.js` (page transitions, reveal, tilt, cart animation).
 Each page sets its accent colour with `{% block accent %}`; categories carry their own `color` (editable in admin).
 After pulling updates run `python manage.py migrate` and `python manage.py seed`.
