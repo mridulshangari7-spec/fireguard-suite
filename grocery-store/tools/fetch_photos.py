@@ -5,6 +5,8 @@ Run on a computer with internet, from the grocery-store folder:
     python tools/fetch_photos.py            # fetch photos for every product that has none yet
     python tools/fetch_photos.py --force    # re-download everything
     python tools/fetch_photos.py apple milk # only these products
+    python tools/fetch_photos.py --list milk    # show the choices for a product
+    python tools/fetch_photos.py --pick 3 milk  # use choice number 3
 
 What it does
   * searches Commons for each product, keeping only photos licensed CC0 / public domain / CC BY / CC BY-SA
@@ -45,7 +47,7 @@ PRODUCTS = {
     'carrot': ('Carrot', ['carrots white background', 'carrot isolated']),
     'broccoli': ('Broccoli', ['broccoli white background', 'broccoli isolated']),
     'onion': ('Onion', ['onions white background', 'onion isolated']),
-    'corn': ('Corn', ['sweet corn cob white background', 'corn on the cob isolated']),
+    'corn': ('Corn', ['sweet corn cob white background', 'corn on the cob isolated', 'maize cob', 'ear of corn']),
     'bread': ('Bread', ['loaf of bread white background', 'bread loaf isolated']),
     'croissant': ('Croissant', ['croissant white background', 'croissant isolated']),
     'cookies': ('Cookies', ['cookies white background', 'chocolate chip cookies']),
@@ -58,6 +60,20 @@ PRODUCTS = {
     'honey': ('Honey', ['jar of honey white background', 'honey jar isolated']),
     'coffee': ('Coffee', ['coffee beans white background', 'coffee beans']),
 }
+# A photo's file name must contain one of these words for its product ...
+REQUIRE = {
+    'apple': ['apple'], 'banana': ['banana'], 'orange': ['orange', 'mandarin', 'citrus'], 'grapes': ['grape'],
+    'strawberry': ['strawberr'], 'tomato': ['tomato'], 'potato': ['potato'], 'carrot': ['carrot'], 'broccoli': ['broccoli'],
+    'onion': ['onion'], 'corn': ['corn', 'maize'], 'bread': ['bread', 'loaf'], 'croissant': ['croissant'],
+    'cookies': ['cookie', 'biscuit'], 'milk': ['milk'], 'cheese': ['cheese'], 'eggs': ['egg'], 'butter': ['butter'],
+    'basmati-rice': ['rice', 'basmati'], 'olive-oil': ['olive'], 'honey': ['honey'], 'coffee': ['coffee'],
+}
+# ... and must NOT contain these (busy scenes, people, other foods, old/historic pictures).
+AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy', 'people', 'man ', 'cow', 'farm', 'market',
+         'shop', 'bottles', 'alcohol', 'wine', 'beer', 'bowl', 'plate', 'table', 'soup', 'sauce', 'cake', 'pie', 'recipe',
+         'tree', 'flower', 'drawing', 'painting', 'illustration', 'diagram', 'map', 'historic', 'museum', 'mead', 'brewing',
+         'grinding', 'slnsw', 'easter', 'dish', 'salad', 'pizza', 'burger', 'cheese', 'bread', 'egg', 'toast', 'butter', 'honey', 'milk']
+NICE = ('white', 'isolated', 'cutout', 'background')    # plain-background shots are preferred (and can become hero cut-outs)
 HERO = {'apple': 'apple', 'broccoli': 'broccoli', 'bread': 'bread', 'milk': 'milk'}   # slug -> hero model name
 AI_WORDS = ('ai-generated', 'ai generated', 'stable diffusion', 'midjourney', 'dall-e', 'dall·e', 'artificial intelligence art')
 
@@ -103,6 +119,31 @@ def candidates(query):
     return out
 
 
+def title_ok(slug, title):
+    t = title.lower()
+    need = REQUIRE.get(slug, [])
+    if need and not any(w in t for w in need):
+        return False
+    return not any(w in t for w in AVOID if not any(w in n for n in need))
+
+
+def ranked(slug, queries, log=print):
+    """All acceptable photos for a product, best first: plain-background shots, then search order."""
+    pool, seen = [], set()
+    for q in queries:
+        try:
+            found = candidates(q)
+        except Exception as e:
+            log(f'  ! {slug}: search failed ({e})')
+            continue
+        time.sleep(.6)
+        for c in found:
+            if c['title'] not in seen and title_ok(slug, c['title']):
+                seen.add(c['title'])
+                pool.append(c)
+    return sorted(pool, key=lambda c: not any(w in c['title'].lower() for w in NICE))  # stable: keeps search order
+
+
 def square(img, size=800):
     img = img.convert('RGB')
     w, h = img.size
@@ -145,6 +186,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('slugs', nargs='*')
     ap.add_argument('--force', action='store_true')
+    ap.add_argument('--list', action='store_true', help='show the photo choices for the given products (no download)')
+    ap.add_argument('--pick', type=int, help='use the Nth choice from --list for the given product (implies --force)')
     args = ap.parse_args()
     PRODUCTS_DIR.mkdir(parents=True, exist_ok=True)
     HERO_DIR.mkdir(parents=True, exist_ok=True)
@@ -155,20 +198,19 @@ def main():
         if args.slugs and slug not in args.slugs:
             continue
         target = PRODUCTS_DIR / f'{slug}.jpg'
-        if target.exists() and not args.force:
+        if target.exists() and not (args.force or args.pick or args.list):
             print(f'= {slug}: already has a photo (use --force to replace)')
             continue
+        pool = ranked(slug, queries)
+        if args.list:
+            print(f'\n{slug}: {len(pool)} choices')
+            for n, c in enumerate(pool[:10], 1):
+                print(f'  {n}. {c["title"]}  [{c["license"]}]\n     {c["url"]}')
+            continue
         picked = None
-        for q in queries:
-            try:
-                found = candidates(q)
-            except Exception as e:          # network hiccup: try the next query
-                print(f'  ! {slug}: search failed ({e})')
-                continue
-            time.sleep(.6)
-            if found:
-                picked = found[0]
-                break
+        if pool:
+            n = (args.pick or 1) - 1
+            picked = pool[n] if n < len(pool) else None
         if not picked:
             print(f'x {slug}: nothing suitable found - add static/img/products/{slug}.jpg yourself')
             missing.append(slug)
