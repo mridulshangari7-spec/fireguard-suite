@@ -5,6 +5,7 @@ Run on a computer with internet, from the grocery-store folder:
     python tools/fetch_photos.py            # fetch photos for every product that has none yet
     python tools/fetch_photos.py --force    # re-download everything
     python tools/fetch_photos.py apple milk # only these products
+    python tools/fetch_photos.py --remove avocado  # delete a product's photo (site shows its artwork again)
     python tools/fetch_photos.py --list milk    # show the choices for a product
     python tools/fetch_photos.py --why spinach  # explain why results were accepted / rejected
     python tools/fetch_photos.py --categories   # only the big category background photos for the home page
@@ -318,6 +319,7 @@ def main():
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--categories', action='store_true', help='only fetch the home-page category background photos')
     ap.add_argument('--no-categories', action='store_true', help='skip the category background photos')
+    ap.add_argument('--remove', action='store_true', help='delete the photos (and credits) of the given products, so the site shows its artwork again')
     ap.add_argument('--why', action='store_true', help='explain, for the given products, why each search result was accepted or rejected')
     ap.add_argument('--list', action='store_true', help='show the photo choices for the given products (no download)')
     ap.add_argument('--pick', type=int, help='use the Nth choice from --list for the given product (implies --force)')
@@ -326,6 +328,16 @@ def main():
     HERO_DIR.mkdir(parents=True, exist_ok=True)
     credits_path = PRODUCTS_DIR / 'credits.json'
     credits = {c['slug']: c for c in json.loads(credits_path.read_text(encoding='utf-8'))} if credits_path.exists() else {}
+    if args.remove:
+        for slug in args.slugs:
+            for ext in ('png', 'jpg'):
+                (PRODUCTS_DIR / f'{slug}.{ext}').unlink(missing_ok=True)
+            if slug in HERO:
+                (HERO_DIR / f'photo_{HERO[slug]}.png').unlink(missing_ok=True)
+            credits.pop(slug, None)
+            print(f'removed photos for {slug}')
+        credits_path.write_text(json.dumps(sorted(credits.values(), key=lambda c: c['name']), indent=2, ensure_ascii=False), encoding='utf-8')
+        return 0
     missing = []
     for slug, (name, queries) in ({} if args.categories else PRODUCTS).items():
         if args.slugs and slug not in args.slugs:
@@ -422,6 +434,13 @@ def main():
             if not done:
                 print(f'x category {slug}: nothing suitable - add static/img/categories/{slug}.jpg (or static/media/categories/{slug}.mp4) yourself')
                 missing.append(f'category-{slug}')
+    for key in list(credits):                                  # drop credits for photos that are gone
+        if key.startswith('category-'):
+            gone = not (ROOT / 'static' / 'img' / 'categories' / f'{key[9:]}.jpg').exists()
+        else:
+            gone = not ((PRODUCTS_DIR / f'{key}.png').exists() or (PRODUCTS_DIR / f'{key}.jpg').exists())
+        if gone:
+            credits.pop(key)
     credits_path.write_text(json.dumps(sorted(credits.values(), key=lambda c: c['name']), indent=2, ensure_ascii=False), encoding='utf-8')
     print('\nDone.', f'Missing: {", ".join(missing)}' if missing else 'All products have photos.')
     return 1 if missing else 0
