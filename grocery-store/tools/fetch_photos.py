@@ -6,6 +6,7 @@ Run on a computer with internet, from the grocery-store folder:
     python tools/fetch_photos.py --force    # re-download everything
     python tools/fetch_photos.py apple milk # only these products
     python tools/fetch_photos.py --list milk    # show the choices for a product
+    python tools/fetch_photos.py --why spinach  # explain why results were accepted / rejected
     python tools/fetch_photos.py --categories   # only the big category background photos for the home page
     python tools/fetch_photos.py --pick 3 milk  # use choice number 3
 
@@ -118,10 +119,12 @@ AVOID_FOR = {'cheese': ['goat', 'thymus', 'thyme', 'cheeseburger'], 'basmati-ric
 HARD_AVOID = ['hamster', 'pet', 'dog', 'cat', 'bird', 'rabbit', 'animal', 'insect', 'insects', 'cricket', 'crickets', 'grasshopper', 'grasshoppers',
               'press', 'knife', 'spoon', 'fork', 'tool', 'machine', 'grinder', 'oreo', 'kinder', 'bueno', 'nutella', 'pepsi', 'kitkat', 'snickers',
               'cadbury', 'nestle', 'maggi', 'champagne', 'mimosa', 'alcohol', 'wine', 'beer', 'cocktail', 'whisky', 'vodka', 'navy', 'army', 'soldier',
-              'sailor', 'specialist', 'chef', 'cook', 'person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children']
+              'sailor', 'specialist', 'chef', 'cook', 'kitten', 'kittens', 'kitty', 'puppy', 'puppies', 'tabby', 'bunny', 'horse', 'monkey',
+              'squirrel', 'mouse', 'mice', 'duckling', 'seedling', 'sapling', 'person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children']
 AVOID_FOR.update({'watermelon': ['syrian', 'hamster'], 'butter': ['wooden', 'knife', 'peanut'], 'garlic': ['press'],
                   'candy': ['apple', 'caramel', 'peanuts'], 'chocolate': ['blue', 'mousse', 'cake'], 'avocado': ['pepper', 'peppers'],
-                  'ice-cream': ['kinder', 'bueno'], 'cookies': ['oreo'], 'green-tea': ['dessert', 'desserts', 'strawberry', 'cups']})
+                  'ice-cream': ['kinder', 'bueno'], 'orange-juice': ['croissant', 'baked', 'cafe', 'plate', 'cozy', 'bread'],
+                  'avocado': ['plant', 'tree', 'leaf', 'leaves', 'flower', 'pepper'], 'cookies': ['oreo'], 'green-tea': ['dessert', 'desserts', 'strawberry', 'cups']})
 NICE = ('white', 'isolated', 'cutout', 'background')    # plain-background shots are preferred (and can become hero cut-outs)
 # Big background photos for the home-page category panels -> static/img/categories/<slug>.jpg
 CATEGORIES = {
@@ -160,7 +163,8 @@ def strip_tags(html):
     return re.sub(r'\s+', ' ', re.sub(r'<[^>]+>', '', html or '')).strip() or 'Unknown'
 
 
-def candidates(query):
+def raw_results(query):
+    """Every search hit with a 'why' field: '' if acceptable, else the reason it is rejected."""
     data = api_get({
         'action': 'query', 'generator': 'search', 'gsrsearch': query, 'gsrnamespace': 6, 'gsrlimit': 20,
         'prop': 'imageinfo|categories', 'iiprop': 'url|size|mime|extmetadata', 'iiurlwidth': 1000, 'cllimit': 'max'})
@@ -173,14 +177,23 @@ def candidates(query):
         title = p.get('title', '')
         cats = ' '.join(c.get('title', '') for c in p.get('categories', [])).lower()
         blob = (title + ' ' + cats).lower()
-        if info.get('mime') != 'image/jpeg' or not license_ok(lic) or any(w in blob for w in AI_WORDS):
-            continue
-        if info.get('width', 0) < 700 or info.get('height', 0) < 500:
-            continue
+        why = ''
+        if info.get('mime') not in ('image/jpeg', 'image/png'):
+            why = f'file type {info.get("mime", "?")}'
+        elif not license_ok(lic):
+            why = f'licence "{lic or "unknown"}"'
+        elif any(w in blob for w in AI_WORDS):
+            why = 'AI-generated'
+        elif info.get('width', 0) < 700 or info.get('height', 0) < 500:
+            why = f'too small ({info.get("width", 0)}x{info.get("height", 0)})'
         out.append({'title': title.replace('File:', ''), 'thumb': info.get('thumburl') or info.get('url'),
                     'license': lic, 'author': strip_tags(meta.get('Artist', {}).get('value')),
-                    'url': info.get('descriptionurl', '')})
+                    'url': info.get('descriptionurl', ''), 'why': why})
     return out
+
+
+def candidates(query):
+    return [{k: v for k, v in r.items() if k != 'why'} for r in raw_results(query) if not r['why']]
 
 
 def _words(title):
@@ -243,6 +256,11 @@ def category_pool(slug, queries):
 
 
 def square(img, size=800):
+    if img.mode in ('RGBA', 'LA', 'P'):
+        rgba = img.convert('RGBA')
+        flat = Image.new('RGB', rgba.size, 'white')
+        flat.paste(rgba, mask=rgba.getchannel('A'))
+        img = flat
     img = img.convert('RGB')
     w, h = img.size
     s = min(w, h)
@@ -252,6 +270,20 @@ def square(img, size=800):
 
 def cutout(img, max_side=900):
     """Remove a plain white studio background by flood-filling from the border. Returns RGBA or None."""
+    if img.mode in ('RGBA', 'LA') or (img.mode == 'P' and 'transparency' in img.info):
+        rgba = img.convert('RGBA')
+        rgba.thumbnail((max_side, max_side))
+        alpha = rgba.getchannel('A')
+        w, h = rgba.size
+        if all(alpha.getpixel(pt) < 12 for pt in ((0, 0), (w - 1, 0), (0, h - 1), (w - 1, h - 1))):    # genuinely transparent
+            box = alpha.point(lambda v: 255 if v > 24 else 0).getbbox()
+            if not box or (box[2] - box[0]) * (box[3] - box[1]) < .08 * w * h:
+                return None
+            pad = 12
+            return rgba.crop((max(box[0] - pad, 0), max(box[1] - pad, 0), min(box[2] + pad, w), min(box[3] + pad, h)))
+        flat = Image.new('RGB', rgba.size, 'white')
+        flat.paste(rgba, mask=alpha)
+        img = flat
     img = img.convert('RGB')
     img.thumbnail((max_side, max_side))
     w, h = img.size
@@ -286,6 +318,7 @@ def main():
     ap.add_argument('--force', action='store_true')
     ap.add_argument('--categories', action='store_true', help='only fetch the home-page category background photos')
     ap.add_argument('--no-categories', action='store_true', help='skip the category background photos')
+    ap.add_argument('--why', action='store_true', help='explain, for the given products, why each search result was accepted or rejected')
     ap.add_argument('--list', action='store_true', help='show the photo choices for the given products (no download)')
     ap.add_argument('--pick', type=int, help='use the Nth choice from --list for the given product (implies --force)')
     args = ap.parse_args()
@@ -298,8 +331,24 @@ def main():
         if args.slugs and slug not in args.slugs:
             continue
         target = PRODUCTS_DIR / f'{slug}.jpg'
-        if (target.exists() or target.with_suffix('.png').exists()) and not (args.force or args.pick or args.list):
+        if (target.exists() or target.with_suffix('.png').exists()) and not (args.force or args.pick or args.list or args.why):
             print(f'= {slug}: already has a photo (use --force to replace)')
+            continue
+        if args.why:
+            print(f'\n=== {slug} ===')
+            for q in queries:
+                print(f'query: {q}')
+                try:
+                    rows = raw_results(q)
+                except Exception as e:
+                    print(f'  ! search failed: {e}')
+                    continue
+                time.sleep(.6)
+                if not rows:
+                    print('  (no results)')
+                for r in rows:
+                    why = r['why'] or ('' if title_ok(slug, r['title']) else ('title rule (relaxed ok)' if title_ok(slug, r['title'], False) else 'title rule'))
+                    print(f'  {"OK  " if not why else "skip"} {r["title"][:90]}' + (f'   <- {why}' if why else ''))
             continue
         pool = ranked(slug, queries)
         if args.list:
