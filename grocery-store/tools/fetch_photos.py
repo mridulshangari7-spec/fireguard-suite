@@ -121,7 +121,9 @@ HARD_AVOID = ['hamster', 'pet', 'dog', 'cat', 'bird', 'rabbit', 'animal', 'insec
               'press', 'knife', 'spoon', 'fork', 'tool', 'machine', 'grinder', 'oreo', 'kinder', 'bueno', 'nutella', 'pepsi', 'kitkat', 'snickers',
               'cadbury', 'nestle', 'maggi', 'champagne', 'mimosa', 'alcohol', 'wine', 'beer', 'cocktail', 'whisky', 'vodka', 'navy', 'army', 'soldier',
               'sailor', 'specialist', 'chef', 'cook', 'kitten', 'kittens', 'kitty', 'puppy', 'puppies', 'tabby', 'bunny', 'horse', 'monkey',
-              'squirrel', 'mouse', 'mice', 'duckling', 'seedling', 'sapling', 'person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children']
+              'squirrel', 'mouse', 'mice', 'duckling', 'seedling', 'sapling',
+              'drawing', 'painting', 'painted', 'illustration', 'porcelain', 'vessel', 'engraving', 'lithograph', 'sketch', 'diagram', 'design',
+              'museum', 'antique', 'vintage', 'historic', 'catalogue', 'catalog', 'poster', 'advertisement', 'person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children']
 AVOID_FOR.update({'watermelon': ['syrian', 'hamster'], 'butter': ['wooden', 'knife', 'peanut'], 'garlic': ['press'],
                   'candy': ['apple', 'caramel', 'peanuts'], 'chocolate': ['blue', 'mousse', 'cake'], 'avocado': ['pepper', 'peppers'],
                   'ice-cream': ['kinder', 'bueno'], 'orange-juice': ['croissant', 'baked', 'cafe', 'plate', 'cozy', 'bread'],
