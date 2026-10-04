@@ -114,6 +114,14 @@ AVOID = ['sandwich', 'jelly', 'peanut', 'child', 'women', 'woman', 'girl', 'boy'
          'grinding', 'slnsw', 'easter', 'dish', 'salad', 'pizza', 'burger', 'cheese', 'bread', 'egg', 'toast', 'butter', 'honey', 'milk']
 AVOID_FOR = {'cheese': ['goat', 'thymus', 'thyme', 'cheeseburger'], 'basmati-rice': ['grano', 'integral', 'brown', 'macro', 'field', 'paddy', 'plant'],
              'cherries': ['blossom'], 'cold-drink': ['bottle']}
+# never acceptable for any product: animals, kitchen tools, brands/logos, alcohol, people
+HARD_AVOID = ['hamster', 'pet', 'dog', 'cat', 'bird', 'rabbit', 'animal', 'insect', 'insects', 'cricket', 'crickets', 'grasshopper', 'grasshoppers',
+              'press', 'knife', 'spoon', 'fork', 'tool', 'machine', 'grinder', 'oreo', 'kinder', 'bueno', 'nutella', 'pepsi', 'kitkat', 'snickers',
+              'cadbury', 'nestle', 'maggi', 'champagne', 'mimosa', 'alcohol', 'wine', 'beer', 'cocktail', 'whisky', 'vodka', 'navy', 'army', 'soldier',
+              'sailor', 'specialist', 'chef', 'cook', 'person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children']
+AVOID_FOR.update({'watermelon': ['syrian', 'hamster'], 'butter': ['wooden', 'knife', 'peanut'], 'garlic': ['press'],
+                  'candy': ['apple', 'caramel', 'peanuts'], 'chocolate': ['blue', 'mousse', 'cake'], 'avocado': ['pepper', 'peppers'],
+                  'ice-cream': ['kinder', 'bueno'], 'cookies': ['oreo'], 'green-tea': ['dessert', 'desserts', 'strawberry', 'cups']})
 NICE = ('white', 'isolated', 'cutout', 'background')    # plain-background shots are preferred (and can become hero cut-outs)
 # Big background photos for the home-page category panels -> static/img/categories/<slug>.jpg
 CATEGORIES = {
@@ -125,6 +133,10 @@ CATEGORIES = {
     'beverages': ('Beverages', ['fruit juice glasses', 'assorted fruit juices', 'smoothies glasses']),
     'snacks': ('Snacks', ['snacks assortment', 'chocolate pieces', 'popcorn bowl']),
 }
+CAT_REQUIRE = {'fruits': ['fruit'], 'vegetables': ['vegetable', 'veggie'], 'dairy': ['milk', 'dairy', 'cheese', 'yogurt', 'yoghurt'],
+               'bakery': ['bread', 'bakery', 'baked', 'pastry', 'loaf', 'loaves', 'croissant'], 'pantry': ['pantry', 'jar', 'spice', 'grain', 'legume', 'rice'],
+               'beverages': ['juice', 'smoothie', 'drink', 'beverage'], 'snacks': ['snack', 'chocolate', 'popcorn', 'chips', 'nuts']}
+CAT_AVOID = ['market', 'stall', 'bar', 'sign', 'menu', 'poster', 'logo', 'blackboard', 'chalkboard', 'shop', 'store', 'supermarket']
 PEOPLE = ('person', 'people', 'woman', 'women', 'man', 'men', 'girl', 'boy', 'child', 'children', 'portrait', 'logo', 'poster', 'menu')
 HERO = {'apple': 'apple', 'broccoli': 'broccoli', 'bread': 'bread', 'milk': 'milk'}   # slug -> hero model name
 AI_WORDS = ('ai-generated', 'ai generated', 'stable diffusion', 'midjourney', 'dall-e', 'dall·e', 'artificial intelligence art')
@@ -171,19 +183,25 @@ def candidates(query):
     return out
 
 
-def title_ok(slug, title):
+def _words(title):
+    words = set(re.findall(r'[a-z0-9]+', title.lower()))
+    return words | {w[:-1] for w in words if w.endswith('s')}          # "eggs" also counts as "egg"
+
+
+def title_ok(slug, title, strict=True):
     t = title.lower()
     need = REQUIRE.get(slug, [])
     if need and not any(w in t for w in need):
         return False
-    words = set(re.findall(r'[a-z0-9]+', t))
-    words |= {w[:-1] for w in words if w.endswith('s')}          # "eggs" also counts as "egg"
-    return not any(w in words for w in AVOID if not any(w in n for n in need)) and not any(w in words for w in AVOID_FOR.get(slug, []))
+    words = _words(title)
+    own = lambda w: any(w in n for n in need)                          # a product's own name is never "avoided"
+    banned = HARD_AVOID + AVOID_FOR.get(slug, []) + (AVOID if strict else [])
+    return not any(w in words for w in banned if not own(w))
 
 
 def ranked(slug, queries, log=print):
-    """All acceptable photos for a product, best first: plain-background shots, then search order."""
-    pool, seen = [], set()
+    """All acceptable photos for a product, best first. Strict title rules first; if nothing passes, a relaxed pass."""
+    raw, seen = [], set()
     for q in queries:
         try:
             found = candidates(q)
@@ -192,13 +210,19 @@ def ranked(slug, queries, log=print):
             continue
         time.sleep(.6)
         for c in found:
-            if c['title'] not in seen and title_ok(slug, c['title']):
+            if c['title'] not in seen:
                 seen.add(c['title'])
-                pool.append(c)
-    return sorted(pool, key=lambda c: not any(w in c['title'].lower() for w in NICE))  # stable: keeps search order
+                raw.append(c)
+    for strict in (True, False):
+        pool = [c for c in raw if title_ok(slug, c['title'], strict)]
+        if pool:
+            if not strict:
+                log(f'  ~ {slug}: using relaxed matching (check the photo!)')
+            return sorted(pool, key=lambda c: not any(w in c['title'].lower() for w in NICE))  # stable
+    return []
 
 
-def category_pool(queries):
+def category_pool(slug, queries):
     """Large, people-free, acceptably licensed photos for a category panel (best first)."""
     pool, seen = [], set()
     for q in queries:
@@ -209,8 +233,10 @@ def category_pool(queries):
             continue
         time.sleep(.6)
         for c in found:
-            words = set(re.findall(r'[a-z0-9]+', c['title'].lower()))
-            if c['title'] not in seen and not any(w in words for w in PEOPLE):
+            words = _words(c['title'])
+            need = CAT_REQUIRE.get(slug, [])
+            if (c['title'] not in seen and not any(w in words for w in PEOPLE + tuple(HARD_AVOID) + tuple(CAT_AVOID))
+                    and (not need or any(w in c['title'].lower() for w in need))):
                 seen.add(c['title'])
                 pool.append(c)
     return pool
@@ -322,11 +348,13 @@ def main():
         cat_dir = ROOT / 'static' / 'img' / 'categories'
         cat_dir.mkdir(parents=True, exist_ok=True)
         for slug, (name, queries) in CATEGORIES.items():
+            if args.categories and args.slugs and slug not in args.slugs:
+                continue
             target = cat_dir / f'{slug}.jpg'
             if target.exists() and not args.force:
                 print(f'= category {slug}: already has a photo')
                 continue
-            pool = [c for c in category_pool(queries)]
+            pool = category_pool(slug, queries)
             done = False
             for cand in pool[:6]:
                 try:
