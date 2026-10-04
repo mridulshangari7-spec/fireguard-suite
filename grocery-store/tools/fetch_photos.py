@@ -6,6 +6,7 @@ Run on a computer with internet, from the grocery-store folder:
     python tools/fetch_photos.py --force    # re-download everything
     python tools/fetch_photos.py apple milk # only these products
     python tools/fetch_photos.py --remove avocado  # delete a product's photo (site shows its artwork again)
+    python tools/fetch_photos.py --remove --categories snacks  # delete a category background photo
     python tools/fetch_photos.py --list milk    # show the choices for a product
     python tools/fetch_photos.py --why spinach  # explain why results were accepted / rejected
     python tools/fetch_photos.py --categories   # only the big category background photos for the home page
@@ -332,6 +333,11 @@ def main():
     credits = {c['slug']: c for c in json.loads(credits_path.read_text(encoding='utf-8'))} if credits_path.exists() else {}
     if args.remove:
         for slug in args.slugs:
+            if args.categories:                                  # --remove --categories bakery snacks
+                (ROOT / 'static' / 'img' / 'categories' / f'{slug}.jpg').unlink(missing_ok=True)
+                credits.pop(f'category-{slug}', None)
+                print(f'removed the {slug} category photo')
+                continue
             for ext in ('png', 'jpg'):
                 (PRODUCTS_DIR / f'{slug}.{ext}').unlink(missing_ok=True)
             if slug in HERO:
